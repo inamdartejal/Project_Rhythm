@@ -84,6 +84,10 @@ class AppStrings {
       AppLanguage.english: 'TEMPO:',
       AppLanguage.marathi: 'टेम्पो:',
     },
+    'scale_transpose': {
+      AppLanguage.english: 'SCALE TRANSPOSE:',
+      AppLanguage.marathi: 'स्केल ट्यूनिंग (स्वर):',
+    },
     'export_pdf': {
       AppLanguage.english: 'EXPORT PDF',
       AppLanguage.marathi: 'PDF एक्सपोर्ट',
@@ -115,6 +119,35 @@ class AppStrings {
     'lang_toggle': {
       AppLanguage.english: 'मराठी',
       AppLanguage.marathi: 'English',
+    },
+    'search_spotify': {
+      AppLanguage.english: 'Search Spotify / Songs',
+      AppLanguage.marathi: 'गाणे शोधा (Spotify / ऑडिओ)',
+    },
+    'bol_synth': {
+      AppLanguage.english: 'BOL SYNTHESIZER',
+      AppLanguage.marathi: 'बोल आवाज (ध्वनी)',
+    },
+    // Instrument Names in Marathi
+    'dholak': {
+      AppLanguage.english: 'Dholak',
+      AppLanguage.marathi: 'धोलक',
+    },
+    'tabla': {
+      AppLanguage.english: 'Tabla',
+      AppLanguage.marathi: 'तबला',
+    },
+    'octapad': {
+      AppLanguage.english: 'Octapad',
+      AppLanguage.marathi: 'ऑक्टापॅड',
+    },
+    'congo': {
+      AppLanguage.english: 'Congo / Bongo',
+      AppLanguage.marathi: 'काँगो / बाँगो',
+    },
+    'tasha': {
+      AppLanguage.english: 'Tasha & Dhol',
+      AppLanguage.marathi: 'ताशा व ढोल',
     },
   };
 

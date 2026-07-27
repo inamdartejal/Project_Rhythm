@@ -1,0 +1,33 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // Helper functions for application security
+    function isAuthenticated() {
+      return request.auth != null;
+    }
+
+    function isOwner(userId) {
+      return isAuthenticated() && request.auth.uid == userId;
+    }
+
+    // Instruments Collection Security
+    match /instruments/{instrumentId} {
+      allow read: if true; // Publicly readable for all musicians
+      allow write: if isAuthenticated();
+    }
+
+    // Songs & Notation Sheets Collection Security
+    match /songs/{songId} {
+      allow read: if true; // Rehearsal access for live performance groups
+      allow create, update: if isAuthenticated() || request.auth.token.firebase.sign_in_provider == 'anonymous';
+      allow delete: if isAuthenticated();
+    }
+
+    // User Profile Security
+    match /users/{userId} {
+      allow read, write: if isOwner(userId);
+    }
+  }
+}

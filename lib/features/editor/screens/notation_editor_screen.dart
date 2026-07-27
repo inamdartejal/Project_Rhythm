@@ -1,6 +1,5 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:font_awesome_flutter/font_awesome_flutter.dart';
 import 'package:go_router/go_router.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:uuid/uuid.dart';
@@ -54,7 +53,7 @@ class _NotationEditorScreenState extends ConsumerState<NotationEditorScreen> {
             ),
             Text(
               '${song.notationGrid.length} Measure Blocks',
-              style: GoogleFonts.outfit(fontSize: 11, color: Colors.white70),
+              style: GoogleFonts.outfit(fontSize: 11),
             ),
           ],
         ),
@@ -81,7 +80,7 @@ class _NotationEditorScreenState extends ConsumerState<NotationEditorScreen> {
           // Toolbar: Add Block, Add Section Badge, Manage Patterns
           _buildEditorToolbar(song),
 
-          const Divider(color: AppTheme.cardBorderColor, height: 1),
+          const Divider(height: 1),
 
           // Main Interactive Grid
           Expanded(
@@ -106,9 +105,9 @@ class _NotationEditorScreenState extends ConsumerState<NotationEditorScreen> {
       // Bottom Bar / FAB for quick additions
       bottomNavigationBar: Container(
         padding: const EdgeInsets.all(12),
-        decoration: const BoxDecoration(
-          color: AppTheme.cardColor,
-          border: Border(top: BorderSide(color: AppTheme.cardBorderColor)),
+        decoration: BoxDecoration(
+          color: AppTheme.cardColor(context),
+          border: Border(top: BorderSide(color: AppTheme.cardBorderColor(context))),
         ),
         child: Row(
           children: [
@@ -151,7 +150,7 @@ class _NotationEditorScreenState extends ConsumerState<NotationEditorScreen> {
 
   Widget _buildEditorToolbar(SongModel song) {
     return Container(
-      color: Colors.black26,
+      color: Colors.black12,
       padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
       child: Row(
         children: [
@@ -177,13 +176,13 @@ class _NotationEditorScreenState extends ConsumerState<NotationEditorScreen> {
               child: Row(
                 children: [
                   ActionChip(
-                    avatar: const Icon(Icons.add, size: 14, color: Colors.white),
+                    avatar: const Icon(Icons.add, size: 14),
                     label: const Text('+ M1 (Mukhda)'),
                     onPressed: () => _addQuickBlock(song, sectionMarker: 'M1'),
                   ),
                   const SizedBox(width: 6),
                   ActionChip(
-                    avatar: const Icon(Icons.add, size: 14, color: Colors.white),
+                    avatar: const Icon(Icons.add, size: 14),
                     label: const Text('+ S1 (Antara)'),
                     onPressed: () => _addQuickBlock(song, sectionMarker: 'S1'),
                   ),
@@ -253,7 +252,6 @@ class _NotationEditorScreenState extends ConsumerState<NotationEditorScreen> {
     );
     currentGrid.insert(index + 1, copy);
 
-    // Re-index remaining blocks
     for (int i = 0; i < currentGrid.length; i++) {
       currentGrid[i] = currentGrid[i].copyWith(blockIndex: i + 1);
     }
@@ -278,7 +276,7 @@ class _NotationEditorScreenState extends ConsumerState<NotationEditorScreen> {
   void _showBlockQuickActions(SongModel song, int index, GridBlockModel block) {
     showModalBottomSheet(
       context: context,
-      backgroundColor: AppTheme.cardColor,
+      backgroundColor: AppTheme.cardColor(context),
       builder: (ctx) => Wrap(
         children: [
           ListTile(
@@ -318,7 +316,7 @@ class _NotationEditorScreenState extends ConsumerState<NotationEditorScreen> {
           final patterns = song.patterns;
 
           return AlertDialog(
-            backgroundColor: AppTheme.cardColor,
+            backgroundColor: AppTheme.cardColor(context),
             title: Row(
               mainAxisAlignment: MainAxisAlignment.spaceBetween,
               children: [
@@ -344,7 +342,7 @@ class _NotationEditorScreenState extends ConsumerState<NotationEditorScreen> {
                           title: Text(p.name, style: GoogleFonts.outfit(fontWeight: FontWeight.bold)),
                           subtitle: Text(
                             'Bol: "${p.bolText}"',
-                            style: GoogleFonts.notoSansDevanagari(color: Colors.white70),
+                            style: GoogleFonts.notoSansDevanagari(),
                           ),
                           trailing: Row(
                             mainAxisSize: MainAxisSize.min,
@@ -392,7 +390,7 @@ class _NotationEditorScreenState extends ConsumerState<NotationEditorScreen> {
     showDialog(
       context: context,
       builder: (ctx) => AlertDialog(
-        backgroundColor: AppTheme.cardColor,
+        backgroundColor: AppTheme.cardColor(context),
         title: Text(pattern == null ? 'Add Pattern' : 'Edit Pattern',
             style: GoogleFonts.outfit(color: AppTheme.goldAccent)),
         content: Column(

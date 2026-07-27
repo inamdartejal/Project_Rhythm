@@ -1,10 +1,12 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:font_awesome_flutter/font_awesome_flutter.dart';
 import 'package:go_router/go_router.dart';
 import 'package:google_fonts/google_fonts.dart';
 
 import '../../../core/theme/app_theme.dart';
+import '../../../core/theme/theme_provider.dart';
+import '../../../core/localization/app_strings.dart';
+import '../../../core/localization/language_provider.dart';
 import '../providers/song_providers.dart';
 import '../dialogs/add_edit_song_dialog.dart';
 import '../../../core/models/song_model.dart';
@@ -18,17 +20,40 @@ class SongListScreen extends ConsumerWidget {
     final instrumentsAsync = ref.watch(instrumentsProvider);
     final selectedInstrumentId = ref.watch(selectedInstrumentIdProvider);
     final searchQuery = ref.watch(songSearchQueryProvider);
+    final lang = ref.watch(languageProvider);
+    final themeMode = ref.watch(themeProvider);
 
     return Scaffold(
       appBar: AppBar(
         title: Text(
-          selectedInstrumentId == null ? 'All Rhythm Sheets' : 'Instrument Rhythm Sheets',
+          selectedInstrumentId == null
+              ? AppStrings.get('all_rhythm_sheets', lang)
+              : AppStrings.get('instrument_rhythm_sheets', lang),
           style: GoogleFonts.outfit(fontWeight: FontWeight.bold, color: AppTheme.goldAccent),
         ),
         actions: [
+          // Language Switcher
+          TextButton(
+            onPressed: () => ref.read(languageProvider.notifier).toggleLanguage(),
+            child: Text(
+              AppStrings.get('lang_toggle', lang),
+              style: GoogleFonts.notoSansDevanagari(
+                color: AppTheme.goldAccent,
+                fontWeight: FontWeight.bold,
+              ),
+            ),
+          ),
+          // Theme Switcher
+          IconButton(
+            icon: Icon(
+              themeMode == ThemeMode.dark ? Icons.light_mode : Icons.dark_mode,
+              color: AppTheme.goldAccent,
+            ),
+            onPressed: () => ref.read(themeProvider.notifier).toggleTheme(),
+          ),
           IconButton(
             icon: const Icon(Icons.add, color: AppTheme.goldAccent),
-            tooltip: 'New Rhythm Sheet',
+            tooltip: AppStrings.get('new_sheet', lang),
             onPressed: () => _openAddSongDialog(context, ref),
           ),
         ],
@@ -46,22 +71,22 @@ class SongListScreen extends ConsumerWidget {
                     ref.read(songSearchQueryProvider.notifier).state = val;
                   },
                   decoration: InputDecoration(
-                    hintText: 'Search songs by title, scale, or notes...',
+                    hintText: AppStrings.get('search_hint', lang),
                     prefixIcon: const Icon(Icons.search, color: AppTheme.goldAccent),
                     suffixIcon: searchQuery.isNotEmpty
                         ? IconButton(
-                            icon: const Icon(Icons.clear, color: Colors.white54),
+                            icon: const Icon(Icons.clear),
                             onPressed: () {
                               ref.read(songSearchQueryProvider.notifier).state = '';
                             },
                           )
                         : null,
                     filled: true,
-                    fillColor: AppTheme.cardColor,
+                    fillColor: AppTheme.cardColor(context),
                     contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
                     border: OutlineInputBorder(
                       borderRadius: BorderRadius.circular(12),
-                      borderSide: const BorderSide(color: AppTheme.cardBorderColor),
+                      borderSide: BorderSide(color: AppTheme.cardBorderColor(context)),
                     ),
                     focusedBorder: OutlineInputBorder(
                       borderRadius: BorderRadius.circular(12),
@@ -79,7 +104,7 @@ class SongListScreen extends ConsumerWidget {
                       child: Row(
                         children: [
                           ChoiceChip(
-                            label: const Text('All Instruments'),
+                            label: Text(AppStrings.get('all_instruments', lang)),
                             selected: selectedInstrumentId == null,
                             selectedColor: AppTheme.goldAccent,
                             labelStyle: TextStyle(
@@ -122,7 +147,7 @@ class SongListScreen extends ConsumerWidget {
             ),
           ),
 
-          const Divider(color: AppTheme.cardBorderColor, height: 1),
+          const Divider(height: 1),
 
           // Songs List View
           Expanded(
@@ -131,18 +156,20 @@ class SongListScreen extends ConsumerWidget {
                     child: Column(
                       mainAxisAlignment: MainAxisAlignment.center,
                       children: [
-                        const Icon(Icons.music_note, size: 48, color: Colors.white24),
+                        const Icon(Icons.music_note, size: 48, color: Colors.grey),
                         const SizedBox(height: 16),
                         Text(
-                          'No rhythm sheets found',
-                          style: GoogleFonts.outfit(fontSize: 18, color: Colors.white70),
+                          AppStrings.get('no_sheets_found', lang),
+                          style: GoogleFonts.outfit(fontSize: 18),
                         ),
                         const SizedBox(height: 8),
                         ElevatedButton.icon(
                           onPressed: () => _openAddSongDialog(context, ref),
                           icon: const Icon(Icons.add, color: Colors.black),
-                          label: const Text('CREATE FIRST RHYTHM SHEET',
-                              style: TextStyle(color: Colors.black, fontWeight: FontWeight.bold)),
+                          label: Text(
+                            AppStrings.get('create_first_sheet', lang),
+                            style: const TextStyle(color: Colors.black, fontWeight: FontWeight.bold),
+                          ),
                           style: ElevatedButton.styleFrom(backgroundColor: AppTheme.goldAccent),
                         ),
                       ],
@@ -154,7 +181,7 @@ class SongListScreen extends ConsumerWidget {
                     itemCount: filteredSongs.length,
                     itemBuilder: (context, index) {
                       final song = filteredSongs[index];
-                      return _buildSongCard(context, ref, song);
+                      return _buildSongCard(context, ref, song, lang);
                     },
                   ),
           ),
@@ -165,7 +192,10 @@ class SongListScreen extends ConsumerWidget {
         backgroundColor: AppTheme.goldAccent,
         foregroundColor: Colors.black,
         icon: const Icon(Icons.add),
-        label: Text('NEW SHEET', style: GoogleFonts.outfit(fontWeight: FontWeight.bold)),
+        label: Text(
+          AppStrings.get('new_sheet', lang),
+          style: GoogleFonts.outfit(fontWeight: FontWeight.bold),
+        ),
       ),
     );
   }
@@ -187,13 +217,14 @@ class SongListScreen extends ConsumerWidget {
     );
   }
 
-  Widget _buildSongCard(BuildContext context, WidgetRef ref, SongModel song) {
+  Widget _buildSongCard(
+      BuildContext context, WidgetRef ref, SongModel song, AppLanguage lang) {
     return Card(
       margin: const EdgeInsets.only(bottom: 14),
-      color: AppTheme.cardColor,
+      color: AppTheme.cardColor(context),
       shape: RoundedRectangleBorder(
         borderRadius: BorderRadius.circular(14),
-        side: const BorderSide(color: AppTheme.cardBorderColor),
+        side: BorderSide(color: AppTheme.cardBorderColor(context)),
       ),
       child: Padding(
         padding: const EdgeInsets.all(16),
@@ -213,7 +244,6 @@ class SongListScreen extends ConsumerWidget {
                         style: GoogleFonts.notoSansDevanagari(
                           fontSize: 20,
                           fontWeight: FontWeight.bold,
-                          color: Colors.white,
                         ),
                       ),
                       if (song.notes != null && song.notes!.isNotEmpty)
@@ -223,7 +253,9 @@ class SongListScreen extends ConsumerWidget {
                             song.notes!,
                             style: GoogleFonts.notoSansDevanagari(
                               fontSize: 12,
-                              color: AppTheme.textSecondary,
+                              color: Theme.of(context).brightness == Brightness.dark
+                                  ? AppTheme.textSecondaryDark
+                                  : AppTheme.textSecondaryLight,
                             ),
                             maxLines: 1,
                             overflow: TextOverflow.ellipsis,
@@ -235,8 +267,7 @@ class SongListScreen extends ConsumerWidget {
 
                 // Popup Options Menu
                 PopupMenuButton<String>(
-                  icon: const Icon(Icons.more_vert, color: Colors.white70),
-                  color: AppTheme.cardColor,
+                  color: AppTheme.cardColor(context),
                   onSelected: (val) async {
                     if (val == 'edit_meta') {
                       final instruments = ref.read(instrumentsProvider).value ?? [];
@@ -367,7 +398,7 @@ class SongListScreen extends ConsumerWidget {
                     },
                     icon: const Icon(Icons.play_arrow, color: Colors.black),
                     label: Text(
-                      'PERFORMANCE VIEW',
+                      AppStrings.get('performance_view', lang),
                       style: GoogleFonts.outfit(
                         fontWeight: FontWeight.w800,
                         color: Colors.black,
@@ -386,14 +417,14 @@ class SongListScreen extends ConsumerWidget {
                   onPressed: () {
                     context.push('/song/${song.id}/edit');
                   },
-                  icon: const Icon(Icons.edit_note, color: Colors.white),
+                  icon: const Icon(Icons.edit_note),
                   label: Text(
-                    'EDIT GRID',
-                    style: GoogleFonts.outfit(fontWeight: FontWeight.bold, color: Colors.white),
+                    AppStrings.get('edit_grid', lang),
+                    style: GoogleFonts.outfit(fontWeight: FontWeight.bold),
                   ),
                   style: OutlinedButton.styleFrom(
                     padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
-                    side: const BorderSide(color: AppTheme.cardBorderColor),
+                    side: BorderSide(color: AppTheme.cardBorderColor(context)),
                     shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
                   ),
                 ),

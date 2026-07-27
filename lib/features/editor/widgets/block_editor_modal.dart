@@ -29,7 +29,7 @@ class BlockEditorModal extends StatefulWidget {
     showModalBottomSheet(
       context: context,
       isScrollControlled: true,
-      backgroundColor: AppTheme.cardColor,
+      backgroundColor: AppTheme.cardColor(context),
       shape: const RoundedRectangleBorder(
         borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
       ),
@@ -148,7 +148,7 @@ class _BlockEditorModalState extends State<BlockEditorModal> {
               width: 40,
               height: 4,
               decoration: BoxDecoration(
-                color: Colors.white30,
+                color: Colors.grey,
                 borderRadius: BorderRadius.circular(2),
               ),
             ),
@@ -177,7 +177,7 @@ class _BlockEditorModalState extends State<BlockEditorModal> {
                 ),
             ],
           ),
-          const Divider(color: AppTheme.cardBorderColor),
+          const Divider(),
           const SizedBox(height: 12),
 
           // 1. Repeat Bar % Checkbox
@@ -186,7 +186,7 @@ class _BlockEditorModalState extends State<BlockEditorModal> {
               color: _isRepeatPrevious ? AppTheme.goldAccent.withValues(alpha: 0.12) : Colors.black12,
               borderRadius: BorderRadius.circular(8),
               border: Border.all(
-                color: _isRepeatPrevious ? AppTheme.goldAccent : AppTheme.cardBorderColor,
+                color: _isRepeatPrevious ? AppTheme.goldAccent : AppTheme.cardBorderColor(context),
               ),
             ),
             child: CheckboxListTile(
@@ -221,7 +221,6 @@ class _BlockEditorModalState extends State<BlockEditorModal> {
                       labelText: 'Beat Count (e.g. 8, 13, 16, 58)',
                       labelStyle: const TextStyle(color: AppTheme.goldAccent),
                       filled: true,
-                      fillColor: Colors.black26,
                       border: OutlineInputBorder(borderRadius: BorderRadius.circular(8)),
                       focusedBorder: const OutlineInputBorder(
                         borderSide: BorderSide(color: AppTheme.goldAccent, width: 2),
@@ -239,7 +238,7 @@ class _BlockEditorModalState extends State<BlockEditorModal> {
                       label: Text('$b'),
                       backgroundColor: _beatCountController.text == '$b'
                           ? AppTheme.goldAccent
-                          : AppTheme.cardColor,
+                          : AppTheme.cardColor(context),
                       labelStyle: TextStyle(
                         color: _beatCountController.text == '$b' ? Colors.black : Colors.white,
                         fontWeight: FontWeight.bold,
@@ -260,11 +259,10 @@ class _BlockEditorModalState extends State<BlockEditorModal> {
             // 3. Pattern Selector Dropdown
             DropdownButtonFormField<String?>(
               initialValue: _selectedPatternId,
-              dropdownColor: AppTheme.cardColor,
+              dropdownColor: AppTheme.cardColor(context),
               decoration: InputDecoration(
                 labelText: 'Select Associated Pattern',
                 filled: true,
-                fillColor: Colors.black26,
                 border: OutlineInputBorder(borderRadius: BorderRadius.circular(8)),
               ),
               items: [
@@ -292,7 +290,12 @@ class _BlockEditorModalState extends State<BlockEditorModal> {
           // 4. Section Marker Picker
           Text(
             'Section Marker Badge (M1, M2, S1, S2, Utaran...)',
-            style: GoogleFonts.outfit(fontWeight: FontWeight.w600, color: AppTheme.textSecondary),
+            style: GoogleFonts.outfit(
+              fontWeight: FontWeight.w600,
+              color: Theme.of(context).brightness == Brightness.dark
+                  ? AppTheme.textSecondaryDark
+                  : AppTheme.textSecondaryLight,
+            ),
           ),
           const SizedBox(height: 6),
           Wrap(
@@ -339,7 +342,6 @@ class _BlockEditorModalState extends State<BlockEditorModal> {
                 labelText: 'Pickup Phrase (Marathi / English)',
                 hintText: 'e.g., ताता ताता ताता धाता तात s',
                 filled: true,
-                fillColor: Colors.black26,
                 border: OutlineInputBorder(borderRadius: BorderRadius.circular(8)),
               ),
             ),
@@ -354,7 +356,6 @@ class _BlockEditorModalState extends State<BlockEditorModal> {
               labelText: 'Custom Bol / Performance Note',
               hintText: 'e.g., ताकीट डता sधा तीट / शेवटी ०६ बार नंतर थांबणे',
               filled: true,
-              fillColor: Colors.black26,
               border: OutlineInputBorder(borderRadius: BorderRadius.circular(8)),
             ),
           ),

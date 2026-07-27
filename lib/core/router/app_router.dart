@@ -5,10 +5,15 @@ import '../../features/instruments/screens/instrument_selection_screen.dart';
 import '../../features/songs/screens/song_list_screen.dart';
 import '../../features/player/screens/notation_performance_screen.dart';
 import '../../features/editor/screens/notation_editor_screen.dart';
+import '../../features/auth/screens/auth_screen.dart';
 
 final appRouter = GoRouter(
   initialLocation: '/',
   routes: [
+    GoRoute(
+      path: '/auth',
+      builder: (context, state) => const AuthScreen(),
+    ),
     GoRoute(
       path: '/',
       builder: (context, state) => const InstrumentSelectionScreen(),

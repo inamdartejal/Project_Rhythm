@@ -51,17 +51,17 @@ class NotationGridBlock extends StatelessWidget {
         margin: const EdgeInsets.symmetric(horizontal: 4, vertical: 6),
         decoration: BoxDecoration(
           color: isActive
-              ? AppTheme.goldAccent.withValues(alpha: 0.18)
+              ? AppTheme.goldAccent.withValues(alpha: 0.22)
               : isSelected
                   ? AppTheme.amberAccent.withValues(alpha: 0.22)
-                  : AppTheme.cardColor,
+                  : AppTheme.cardColor(context),
           borderRadius: BorderRadius.circular(8),
           border: Border.all(
             color: isActive
                 ? AppTheme.goldAccent
                 : isSelected
                     ? AppTheme.amberAccent
-                    : AppTheme.cardBorderColor,
+                    : AppTheme.cardBorderColor(context),
             width: isActive ? 2.5 : (isSelected ? 2 : 1),
           ),
           boxShadow: isActive
@@ -77,7 +77,7 @@ class NotationGridBlock extends StatelessWidget {
         child: Row(
           children: [
             // Left Double Measure Bar ||
-            _buildDoubleBar(isLeft: true),
+            _buildDoubleBar(context, isLeft: true),
 
             // Content Body
             Expanded(
@@ -88,45 +88,49 @@ class NotationGridBlock extends StatelessWidget {
                   crossAxisAlignment: CrossAxisAlignment.center,
                   children: [
                     // TOP SLOT: Pickup phrase / Section marker / Custom text
-                    _buildTopSlot(badgeColor),
+                    _buildTopSlot(context, badgeColor),
 
                     const SizedBox(height: 4),
 
                     // CENTER SLOT: Large Beat Count or Repeat % Symbol
-                    _buildCenterSlot(),
+                    _buildCenterSlot(context),
 
                     const SizedBox(height: 4),
 
                     // BOTTOM SLOT: Pattern Tag / Shorthand Repeat / Notes
-                    _buildBottomSlot(),
+                    _buildBottomSlot(context),
                   ],
                 ),
               ),
             ),
 
             // Right Double Measure Bar ||
-            _buildDoubleBar(isLeft: false),
+            _buildDoubleBar(context, isLeft: false),
           ],
         ),
       ),
     );
   }
 
-  Widget _buildDoubleBar({required bool isLeft}) {
+  Widget _buildDoubleBar(BuildContext context, {required bool isLeft}) {
+    final barColor = isActive
+        ? AppTheme.goldAccent
+        : (Theme.of(context).brightness == Brightness.dark ? Colors.white70 : Colors.black87);
+
     return Container(
       width: 8,
       margin: const EdgeInsets.symmetric(vertical: 4),
       child: Row(
         mainAxisAlignment: MainAxisAlignment.spaceEvenly,
         children: [
-          Container(width: 2, color: isActive ? AppTheme.goldAccent : Colors.white70),
-          Container(width: 2, color: isActive ? AppTheme.goldAccent : Colors.white70),
+          Container(width: 2, color: barColor),
+          Container(width: 2, color: barColor),
         ],
       ),
     );
   }
 
-  Widget _buildTopSlot(Color badgeColor) {
+  Widget _buildTopSlot(BuildContext context, Color badgeColor) {
     if (block.sectionMarker != null && block.sectionMarker!.isNotEmpty) {
       return Container(
         padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
@@ -172,7 +176,9 @@ class NotationGridBlock extends StatelessWidget {
       return Text(
         block.customText!,
         style: GoogleFonts.notoSansDevanagari(
-          color: AppTheme.textSecondary,
+          color: Theme.of(context).brightness == Brightness.dark
+              ? AppTheme.textSecondaryDark
+              : AppTheme.textSecondaryLight,
           fontSize: 10,
           fontWeight: FontWeight.w500,
         ),
@@ -185,7 +191,7 @@ class NotationGridBlock extends StatelessWidget {
     return const SizedBox(height: 14);
   }
 
-  Widget _buildCenterSlot() {
+  Widget _buildCenterSlot(BuildContext context) {
     if (block.isRepeatPrevious) {
       return Column(
         mainAxisSize: MainAxisSize.min,
@@ -203,7 +209,9 @@ class NotationGridBlock extends StatelessWidget {
             'Repeat Bar',
             style: TextStyle(
               fontSize: 9,
-              color: AppTheme.textSecondary.withValues(alpha: 0.8),
+              color: Theme.of(context).brightness == Brightness.dark
+                  ? AppTheme.textSecondaryDark
+                  : AppTheme.textSecondaryLight,
             ),
           ),
         ],
@@ -214,6 +222,8 @@ class NotationGridBlock extends StatelessWidget {
         ? block.beatCount.toString().padLeft(2, '0')
         : '--';
 
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+
     return Column(
       mainAxisSize: MainAxisSize.min,
       children: [
@@ -222,7 +232,9 @@ class NotationGridBlock extends StatelessWidget {
           style: GoogleFonts.outfit(
             fontSize: 34,
             fontWeight: FontWeight.w900,
-            color: isActive ? AppTheme.goldAccent : Colors.white,
+            color: isActive
+                ? AppTheme.goldAccent
+                : (isDark ? Colors.white : Colors.black87),
             letterSpacing: 1.0,
             height: 1.0,
           ),
@@ -233,14 +245,14 @@ class NotationGridBlock extends StatelessWidget {
             fontSize: 8,
             fontWeight: FontWeight.bold,
             letterSpacing: 1.2,
-            color: isActive ? AppTheme.goldAccent : AppTheme.textSecondary,
+            color: isActive ? AppTheme.goldAccent : Colors.grey,
           ),
         ),
       ],
     );
   }
 
-  Widget _buildBottomSlot() {
+  Widget _buildBottomSlot(BuildContext context) {
     if (block.isStop) {
       return Container(
         padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
@@ -271,13 +283,14 @@ class NotationGridBlock extends StatelessWidget {
       return Container(
         padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
         decoration: BoxDecoration(
-          color: Colors.white10,
+          color: Theme.of(context).brightness == Brightness.dark
+              ? Colors.white10
+              : Colors.black12,
           borderRadius: BorderRadius.circular(4),
         ),
         child: Text(
           pattern!.name,
           style: GoogleFonts.notoSansDevanagari(
-            color: Colors.white70,
             fontSize: 10,
             fontWeight: FontWeight.w500,
           ),

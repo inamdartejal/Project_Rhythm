@@ -107,7 +107,7 @@ class _AddEditSongDialogState extends State<AddEditSongDialog> {
     final isEditing = widget.song != null;
 
     return AlertDialog(
-      backgroundColor: AppTheme.cardColor,
+      backgroundColor: AppTheme.cardColor(context),
       shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
       title: Text(
         isEditing ? 'Edit Song Metadata' : 'Create New Rhythm Sheet',
@@ -127,7 +127,6 @@ class _AddEditSongDialogState extends State<AddEditSongDialog> {
                   labelText: 'Song Title (मराठी / Devanagari)',
                   hintText: 'e.g., राजसा जवळी जरा बसा',
                   filled: true,
-                  fillColor: Colors.black26,
                   border: OutlineInputBorder(borderRadius: BorderRadius.circular(8)),
                 ),
                 validator: (val) =>
@@ -140,11 +139,10 @@ class _AddEditSongDialogState extends State<AddEditSongDialog> {
                 initialValue: widget.instruments.any((i) => i.id == _selectedInstrumentId)
                     ? _selectedInstrumentId
                     : (widget.instruments.isNotEmpty ? widget.instruments.first.id : null),
-                dropdownColor: AppTheme.cardColor,
+                dropdownColor: AppTheme.cardColor(context),
                 decoration: InputDecoration(
                   labelText: 'Instrument',
                   filled: true,
-                  fillColor: Colors.black26,
                   border: OutlineInputBorder(borderRadius: BorderRadius.circular(8)),
                 ),
                 items: widget.instruments.map((inst) {
@@ -175,7 +173,6 @@ class _AddEditSongDialogState extends State<AddEditSongDialog> {
                         labelText: 'Scale (Pitch)',
                         hintText: 'e.g. D, C#, Fm',
                         filled: true,
-                        fillColor: Colors.black26,
                         border: OutlineInputBorder(borderRadius: BorderRadius.circular(8)),
                       ),
                     ),
@@ -191,7 +188,6 @@ class _AddEditSongDialogState extends State<AddEditSongDialog> {
                         labelText: 'Tempo (BPM)',
                         hintText: '120',
                         filled: true,
-                        fillColor: Colors.black26,
                         border: OutlineInputBorder(borderRadius: BorderRadius.circular(8)),
                       ),
                       validator: (val) =>
@@ -212,7 +208,6 @@ class _AddEditSongDialogState extends State<AddEditSongDialog> {
                   labelText: 'Notes / Performance Instructions',
                   hintText: 'e.g., लावणी ठेका, फास्ट उत्तारासह',
                   filled: true,
-                  fillColor: Colors.black26,
                   border: OutlineInputBorder(borderRadius: BorderRadius.circular(8)),
                 ),
               ),
@@ -227,7 +222,6 @@ class _AddEditSongDialogState extends State<AddEditSongDialog> {
                   labelText: 'Audio Backing Track URL (Optional)',
                   hintText: 'https://...',
                   filled: true,
-                  fillColor: Colors.black26,
                   border: OutlineInputBorder(borderRadius: BorderRadius.circular(8)),
                 ),
               ),

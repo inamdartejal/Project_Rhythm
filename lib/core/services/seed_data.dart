@@ -55,6 +55,7 @@ class SeedData {
           instrumentId: 'dholak',
           tempoBpm: 120,
           scale: 'D',
+          audioTrackUrl: 'https://www.soundhelix.com/examples/mp3/SoundHelix-Song-1.mp3',
           notes: 'प्रसिद्ध लावणी | धोलक ठेका वPickup उत्तारासह',
           patterns: const [
             PatternModel(
@@ -160,6 +161,7 @@ class SeedData {
           instrumentId: 'octapad',
           tempoBpm: 128,
           scale: 'C#',
+          audioTrackUrl: 'https://www.soundhelix.com/examples/mp3/SoundHelix-Song-2.mp3',
           notes: 'मराठी चित्रपट गाणे | फास्ट ठेका व इलेक्ट्रॉनिक पॅच',
           patterns: const [
             PatternModel(
@@ -228,6 +230,7 @@ class SeedData {
           instrumentId: 'tasha',
           tempoBpm: 140,
           scale: 'D#',
+          audioTrackUrl: 'https://www.soundhelix.com/examples/mp3/SoundHelix-Song-3.mp3',
           notes: 'हाय-एनर्जी गणेश उत्सव ताशा-ढोल रिदम',
           patterns: const [
             PatternModel(
@@ -280,6 +283,7 @@ class SeedData {
           instrumentId: 'tabla',
           tempoBpm: 110,
           scale: 'C',
+          audioTrackUrl: 'https://www.soundhelix.com/examples/mp3/SoundHelix-Song-4.mp3',
           notes: 'शास्त्रीय व सुगम संगीत ताल केहरवा (८ मात्रा)',
           patterns: const [
             PatternModel(
@@ -325,6 +329,7 @@ class SeedData {
           instrumentId: 'congo',
           tempoBpm: 116,
           scale: 'F',
+          audioTrackUrl: 'https://www.soundhelix.com/examples/mp3/SoundHelix-Song-5.mp3',
           notes: 'लाइव्ह बँड कंगो रिदम पॅटर्न',
           patterns: const [
             PatternModel(
