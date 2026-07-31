@@ -9,8 +9,8 @@ import '../../../core/localization/app_strings.dart';
 import '../../../core/localization/language_provider.dart';
 import '../../../core/services/pdf_export_service.dart';
 import '../../../core/services/spotify_service.dart';
-import '../../../core/services/firestore_service.dart';
 import '../../songs/providers/song_providers.dart';
+import '../../dashboard/providers/notation_history_provider.dart';
 import '../providers/player_provider.dart';
 import '../../editor/widgets/notation_grid_view.dart';
 import '../../../core/models/song_model.dart';
@@ -25,10 +25,12 @@ class NotationPerformanceScreen extends ConsumerStatefulWidget {
   });
 
   @override
-  ConsumerState<NotationPerformanceScreen> createState() => _NotationPerformanceScreenState();
+  ConsumerState<NotationPerformanceScreen> createState() =>
+      _NotationPerformanceScreenState();
 }
 
-class _NotationPerformanceScreenState extends ConsumerState<NotationPerformanceScreen> {
+class _NotationPerformanceScreenState
+    extends ConsumerState<NotationPerformanceScreen> {
   bool _isHorizontalScroll = false;
   bool _isPatternReferenceExpanded = true;
 
@@ -39,6 +41,10 @@ class _NotationPerformanceScreenState extends ConsumerState<NotationPerformanceS
       final song = ref.read(songByIdProvider(widget.songId));
       if (song != null) {
         ref.read(playerProvider.notifier).loadSong(song);
+        // Record history entry
+        ref
+            .read(notationHistoryProvider.notifier)
+            .addEntry(song: song, action: 'viewed');
       }
     });
   }
@@ -50,6 +56,7 @@ class _NotationPerformanceScreenState extends ConsumerState<NotationPerformanceS
     final playerNotifier = ref.read(playerProvider.notifier);
     final lang = ref.watch(languageProvider);
     final themeMode = ref.watch(themeProvider);
+    final isDark = Theme.of(context).brightness == Brightness.dark;
 
     if (song == null) {
       return Scaffold(
@@ -72,40 +79,56 @@ class _NotationPerformanceScreenState extends ConsumerState<NotationPerformanceS
             ),
             Text(
               'Scale ${playerState.selectedScale}  •  ${playerState.currentBpm} BPM',
-              style: GoogleFonts.outfit(fontSize: 12, color: AppTheme.goldAccent),
+              style: GoogleFonts.outfit(
+                  fontSize: 12, color: AppTheme.accentColor(context)),
             ),
           ],
         ),
         actions: [
           // EXPORT PDF BUTTON
-          ElevatedButton.icon(
-            onPressed: () {
-              final instruments = ref.read(instrumentsProvider).value ?? [];
-              final inst = instruments.isEmpty
-                  ? null
-                  : instruments.firstWhere((i) => i.id == song.instrumentId,
-                      orElse: () => instruments.first);
-              PdfExportService.exportSongPdf(song: song, instrument: inst);
-            },
-            icon: const Icon(Icons.picture_as_pdf, size: 18, color: Colors.black),
-            label: Text(
-              AppStrings.get('export_pdf', lang),
-              style: GoogleFonts.outfit(fontWeight: FontWeight.bold, color: Colors.black),
+          Container(
+            margin: const EdgeInsets.symmetric(vertical: 8),
+            decoration: BoxDecoration(
+              gradient: AppTheme.primaryGradient,
+              borderRadius: BorderRadius.circular(8),
             ),
-            style: ElevatedButton.styleFrom(
-              backgroundColor: AppTheme.goldAccent,
-              padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
+            child: ElevatedButton.icon(
+              onPressed: () {
+                final instruments =
+                    ref.read(instrumentsProvider).value ?? [];
+                final inst = instruments.isEmpty
+                    ? null
+                    : instruments.firstWhere(
+                        (i) => i.id == song.instrumentId,
+                        orElse: () => instruments.first);
+                PdfExportService.exportSongPdf(
+                    song: song, instrument: inst);
+              },
+              icon: const Icon(Icons.picture_as_pdf,
+                  size: 18, color: Colors.white),
+              label: Text(
+                AppStrings.get('export_pdf', lang),
+                style: GoogleFonts.outfit(
+                    fontWeight: FontWeight.bold, color: Colors.white),
+              ),
+              style: ElevatedButton.styleFrom(
+                backgroundColor: Colors.transparent,
+                shadowColor: Colors.transparent,
+                padding:
+                    const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
+              ),
             ),
           ),
           const SizedBox(width: 6),
 
           // Language Switcher
           TextButton(
-            onPressed: () => ref.read(languageProvider.notifier).toggleLanguage(),
+            onPressed: () =>
+                ref.read(languageProvider.notifier).toggleLanguage(),
             child: Text(
               AppStrings.get('lang_toggle', lang),
               style: GoogleFonts.notoSansDevanagari(
-                color: AppTheme.goldAccent,
+                color: AppTheme.accentColor(context),
                 fontWeight: FontWeight.bold,
               ),
             ),
@@ -114,18 +137,23 @@ class _NotationPerformanceScreenState extends ConsumerState<NotationPerformanceS
           // Theme Toggle
           IconButton(
             icon: Icon(
-              themeMode == ThemeMode.dark ? Icons.light_mode : Icons.dark_mode,
-              color: AppTheme.goldAccent,
+              themeMode == ThemeMode.dark
+                  ? Icons.light_mode
+                  : Icons.dark_mode,
+              color: AppTheme.accentColor(context),
             ),
-            onPressed: () => ref.read(themeProvider.notifier).toggleTheme(),
+            onPressed: () =>
+                ref.read(themeProvider.notifier).toggleTheme(),
           ),
 
           IconButton(
             icon: Icon(
               _isHorizontalScroll ? Icons.view_headline : Icons.view_column,
-              color: AppTheme.goldAccent,
+              color: AppTheme.accentColor(context),
             ),
-            tooltip: _isHorizontalScroll ? 'Multi-line Wrap' : 'Horizontal Scroll',
+            tooltip: _isHorizontalScroll
+                ? 'Multi-line Wrap'
+                : 'Horizontal Scroll',
             onPressed: () {
               setState(() {
                 _isHorizontalScroll = !_isHorizontalScroll;
@@ -143,17 +171,18 @@ class _NotationPerformanceScreenState extends ConsumerState<NotationPerformanceS
       ),
       body: Column(
         children: [
-          // HEADER BOX: Song Meta & Defined Pattern Index Reference Table
-          _buildHeaderPatternIndexCard(song, lang),
+          // HEADER BOX: Pattern Index Reference Table
+          _buildHeaderPatternIndexCard(song, lang, isDark),
 
-          const Divider(color: AppTheme.darkCardBorderColor, height: 1),
+          Divider(color: AppTheme.cardBorderColor(context), height: 1),
 
           // NOTATION GRID AREA
           Expanded(
             child: NotationGridView(
               notationGrid: song.notationGrid,
               patterns: song.patterns,
-              activeBlockIndex: playerState.isPlaying ? playerState.activeBlockIndex : -1,
+              activeBlockIndex:
+                  playerState.isPlaying ? playerState.activeBlockIndex : -1,
               isHorizontalScroll: _isHorizontalScroll,
               onBlockTap: (index, block) {
                 playerNotifier.jumpToBlock(index);
@@ -161,14 +190,16 @@ class _NotationPerformanceScreenState extends ConsumerState<NotationPerformanceS
             ),
           ),
 
-          // FLOATING PERFORMANCE CONTROL BAR
-          _buildFloatingControlBar(song, playerState, playerNotifier, lang),
+          // CONTROL BAR (no Spotify, no Bol Synth)
+          _buildFloatingControlBar(
+              song, playerState, playerNotifier, lang, isDark),
         ],
       ),
     );
   }
 
-  Widget _buildHeaderPatternIndexCard(SongModel song, AppLanguage lang) {
+  Widget _buildHeaderPatternIndexCard(
+      SongModel song, AppLanguage lang, bool isDark) {
     return Card(
       margin: const EdgeInsets.all(12),
       color: AppTheme.cardColor(context),
@@ -186,15 +217,20 @@ class _NotationPerformanceScreenState extends ConsumerState<NotationPerformanceS
               children: [
                 Row(
                   children: [
-                    const Icon(Icons.format_list_numbered, size: 18, color: AppTheme.goldAccent),
+                    Icon(Icons.format_list_numbered,
+                        size: 18, color: AppTheme.accentColor(context)),
                     const SizedBox(width: 8),
-                    Text(
-                      AppStrings.get('pattern_reference_table', lang),
-                      style: GoogleFonts.outfit(
-                        fontSize: 13,
-                        fontWeight: FontWeight.w800,
-                        letterSpacing: 1.0,
-                        color: AppTheme.goldAccent,
+                    ShaderMask(
+                      shaderCallback: (bounds) =>
+                          AppTheme.primaryGradient.createShader(bounds),
+                      child: Text(
+                        AppStrings.get('pattern_reference_table', lang),
+                        style: GoogleFonts.outfit(
+                          fontSize: 13,
+                          fontWeight: FontWeight.w800,
+                          letterSpacing: 1.0,
+                          color: Colors.white,
+                        ),
                       ),
                     ),
                   ],
@@ -202,7 +238,8 @@ class _NotationPerformanceScreenState extends ConsumerState<NotationPerformanceS
                 InkWell(
                   onTap: () {
                     setState(() {
-                      _isPatternReferenceExpanded = !_isPatternReferenceExpanded;
+                      _isPatternReferenceExpanded =
+                          !_isPatternReferenceExpanded;
                     });
                   },
                   child: Icon(
@@ -213,16 +250,18 @@ class _NotationPerformanceScreenState extends ConsumerState<NotationPerformanceS
                 ),
               ],
             ),
-            if (_isPatternReferenceExpanded && song.patterns.isNotEmpty) ...[
+            if (_isPatternReferenceExpanded &&
+                song.patterns.isNotEmpty) ...[
               const SizedBox(height: 8),
               ...song.patterns.map((p) => _buildPatternRow(p)),
-            ] else if (_isPatternReferenceExpanded && song.patterns.isEmpty) ...[
+            ] else if (_isPatternReferenceExpanded &&
+                song.patterns.isEmpty) ...[
               const SizedBox(height: 6),
               Text(
                 'No defined patterns yet. Tap Edit to add pattern references.',
                 style: GoogleFonts.notoSansDevanagari(
                   fontSize: 12,
-                  color: Theme.of(context).brightness == Brightness.dark
+                  color: isDark
                       ? AppTheme.textSecondaryDark
                       : AppTheme.textSecondaryLight,
                 ),
@@ -243,14 +282,15 @@ class _NotationPerformanceScreenState extends ConsumerState<NotationPerformanceS
           Container(
             padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
             decoration: BoxDecoration(
-              color: AppTheme.goldAccent.withValues(alpha: 0.15),
+              color: AppTheme.pinkAccent.withValues(alpha: 0.15),
               borderRadius: BorderRadius.circular(4),
-              border: Border.all(color: AppTheme.goldAccent.withValues(alpha: 0.4)),
+              border: Border.all(
+                  color: AppTheme.pinkAccent.withValues(alpha: 0.4)),
             ),
             child: Text(
               p.name,
               style: GoogleFonts.outfit(
-                color: AppTheme.goldAccent,
+                color: AppTheme.pinkAccent,
                 fontWeight: FontWeight.bold,
                 fontSize: 11,
               ),
@@ -274,12 +314,14 @@ class _NotationPerformanceScreenState extends ConsumerState<NotationPerformanceS
   }
 
   Widget _buildFloatingControlBar(SongModel song, PlayerState state,
-      PlayerNotifier notifier, AppLanguage lang) {
+      PlayerNotifier notifier, AppLanguage lang, bool isDark) {
     return Container(
       padding: const EdgeInsets.fromLTRB(16, 12, 16, 16),
       decoration: BoxDecoration(
         color: AppTheme.cardColor(context),
-        border: Border(top: BorderSide(color: AppTheme.cardBorderColor(context), width: 1.5)),
+        border: Border(
+            top: BorderSide(
+                color: AppTheme.cardBorderColor(context), width: 1.5)),
         boxShadow: const [
           BoxShadow(
             color: Colors.black38,
@@ -293,74 +335,42 @@ class _NotationPerformanceScreenState extends ConsumerState<NotationPerformanceS
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
-            // Original Spotify Song Info & Direct Open / Search Button
+            // Controls Row: Play (→ Spotify), Stop, Scale Transposer
             Row(
               children: [
-                const Icon(Icons.open_in_new, size: 16, color: AppTheme.goldAccent),
-                const SizedBox(width: 6),
-                Expanded(
-                  child: Text(
-                    song.audioTrackUrl != null && song.audioTrackUrl!.isNotEmpty
-                        ? 'SPOTIFY TRACK: Connected'
-                        : 'SPOTIFY TRACK: Search & Open on Spotify',
-                    style: GoogleFonts.outfit(
-                      fontSize: 11,
-                      fontWeight: FontWeight.bold,
-                      color: song.audioTrackUrl != null && song.audioTrackUrl!.isNotEmpty
-                          ? AppTheme.tealAccent
-                          : AppTheme.amberAccent,
-                    ),
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
+                // Play Button → Opens Spotify directly
+                Container(
+                  decoration: BoxDecoration(
+                    gradient: AppTheme.primaryGradient,
+                    shape: BoxShape.circle,
+                    boxShadow: [
+                      BoxShadow(
+                        color: AppTheme.pinkAccent.withValues(alpha: 0.3),
+                        blurRadius: 10,
+                        offset: const Offset(0, 3),
+                      ),
+                    ],
                   ),
-                ),
-                TextButton.icon(
-                  onPressed: () {
-                    final searchUrl =
-                        'https://open.spotify.com/search/${Uri.encodeComponent(song.title)}';
-                    SpotifyService.openSpotifyTrackInBrowser(searchUrl);
-                  },
-                  icon: const Icon(Icons.launch, size: 14, color: AppTheme.goldAccent),
-                  label: const Text(
-                    'Open on Spotify',
-                    style: TextStyle(fontSize: 11, color: AppTheme.goldAccent),
-                  ),
-                ),
-                TextButton.icon(
-                  onPressed: () => _showSpotifySearchDialog(song),
-                  icon: const Icon(Icons.search, size: 14, color: AppTheme.goldAccent),
-                  label: Text(
-                    AppStrings.get('search_spotify', lang),
-                    style: const TextStyle(fontSize: 11, color: AppTheme.goldAccent),
-                  ),
-                ),
-              ],
-            ),
-
-            const SizedBox(height: 6),
-
-            // Controls Row: Play/Pause, Bol Synth Toggle, Scale Transposer
-            Row(
-              children: [
-                // Play / Pause Button
-                IconButton.filled(
-                  iconSize: 32,
-                  style: IconButton.styleFrom(
-                    backgroundColor: AppTheme.goldAccent,
-                    foregroundColor: Colors.black,
+                  child: IconButton(
+                    iconSize: 32,
                     padding: const EdgeInsets.all(12),
+                    icon: const Icon(Icons.play_arrow,
+                        color: Colors.white),
+                    onPressed: () {
+                      // Directly open Spotify search for this song
+                      final searchUrl =
+                          'https://open.spotify.com/search/${Uri.encodeComponent(song.title)}';
+                      SpotifyService.openSpotifyTrackInBrowser(searchUrl);
+                    },
                   ),
-                  icon: Icon(state.isPlaying ? Icons.pause : Icons.play_arrow),
-                  onPressed: () {
-                    notifier.togglePlayPause();
-                  },
                 ),
 
                 const SizedBox(width: 10),
 
                 // Stop Button
                 IconButton(
-                  icon: const Icon(Icons.stop, color: AppTheme.redStopColor, size: 28),
+                  icon: const Icon(Icons.stop,
+                      color: AppTheme.redStopColor, size: 28),
                   onPressed: () {
                     notifier.stop();
                   },
@@ -368,44 +378,23 @@ class _NotationPerformanceScreenState extends ConsumerState<NotationPerformanceS
 
                 const SizedBox(width: 8),
 
-                // Bol Audio Synthesizer Toggle
-                FilterChip(
-                  avatar: Icon(
-                    Icons.record_voice_over,
-                    size: 14,
-                    color: state.isBolSynthEnabled ? Colors.black : AppTheme.goldAccent,
-                  ),
-                  label: Text(
-                    AppStrings.get('bol_synth', lang),
-                    style: GoogleFonts.outfit(fontSize: 11, fontWeight: FontWeight.bold),
-                  ),
-                  selected: state.isBolSynthEnabled,
-                  selectedColor: AppTheme.goldAccent,
-                  labelStyle: TextStyle(
-                    color: state.isBolSynthEnabled ? Colors.black : Colors.white,
-                  ),
-                  onSelected: (_) {
-                    notifier.toggleBolSynth();
-                  },
-                ),
-
-                const SizedBox(width: 6),
-
                 // Scale Transpose Dropdown
                 Container(
                   padding: const EdgeInsets.symmetric(horizontal: 8),
                   decoration: BoxDecoration(
-                    color: Colors.black12,
+                    color: isDark ? Colors.black12 : Colors.grey.shade100,
                     borderRadius: BorderRadius.circular(8),
-                    border: Border.all(color: AppTheme.goldAccent),
+                    border: Border.all(
+                        color: AppTheme.accentColor(context)),
                   ),
                   child: DropdownButton<String>(
                     value: state.selectedScale,
                     underline: const SizedBox.shrink(),
                     dropdownColor: AppTheme.cardColor(context),
-                    icon: const Icon(Icons.arrow_drop_down, color: AppTheme.goldAccent),
+                    icon: Icon(Icons.arrow_drop_down,
+                        color: AppTheme.accentColor(context)),
                     style: GoogleFonts.outfit(
-                      color: AppTheme.goldAccent,
+                      color: AppTheme.accentColor(context),
                       fontWeight: FontWeight.bold,
                       fontSize: 12,
                     ),
@@ -428,20 +417,27 @@ class _NotationPerformanceScreenState extends ConsumerState<NotationPerformanceS
                 // Active Beat Visualizer Ticker
                 if (state.isPlaying)
                   Container(
-                    padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
+                    padding: const EdgeInsets.symmetric(
+                        horizontal: 10, vertical: 6),
                     decoration: BoxDecoration(
-                      color: AppTheme.goldAccent.withValues(alpha: 0.2),
+                      gradient: LinearGradient(
+                        colors: [
+                          AppTheme.pinkAccent.withValues(alpha: 0.2),
+                          AppTheme.orangeAccent.withValues(alpha: 0.2),
+                        ],
+                      ),
                       borderRadius: BorderRadius.circular(8),
-                      border: Border.all(color: AppTheme.goldAccent),
+                      border: Border.all(color: AppTheme.pinkAccent),
                     ),
                     child: Row(
                       children: [
-                        const Icon(Icons.music_note, color: AppTheme.goldAccent, size: 16),
+                        const Icon(Icons.music_note,
+                            color: AppTheme.pinkAccent, size: 16),
                         const SizedBox(width: 6),
                         Text(
                           'BEAT ${state.currentBeatInBlock}',
                           style: GoogleFonts.outfit(
-                            color: AppTheme.goldAccent,
+                            color: AppTheme.pinkAccent,
                             fontWeight: FontWeight.w900,
                             fontSize: 13,
                           ),
@@ -465,8 +461,10 @@ class _NotationPerformanceScreenState extends ConsumerState<NotationPerformanceS
                   ),
                 ),
                 IconButton(
-                  icon: const Icon(Icons.remove_circle_outline, color: AppTheme.goldAccent, size: 20),
-                  onPressed: () => notifier.setBpm(state.currentBpm - 1),
+                  icon: Icon(Icons.remove_circle_outline,
+                      color: AppTheme.accentColor(context), size: 20),
+                  onPressed: () =>
+                      notifier.setBpm(state.currentBpm - 1),
                 ),
                 Expanded(
                   child: Slider(
@@ -481,24 +479,28 @@ class _NotationPerformanceScreenState extends ConsumerState<NotationPerformanceS
                   ),
                 ),
                 IconButton(
-                  icon: const Icon(Icons.add_circle_outline, color: AppTheme.goldAccent, size: 20),
-                  onPressed: () => notifier.setBpm(state.currentBpm + 1),
+                  icon: Icon(Icons.add_circle_outline,
+                      color: AppTheme.accentColor(context), size: 20),
+                  onPressed: () =>
+                      notifier.setBpm(state.currentBpm + 1),
                 ),
                 Container(
                   width: 65,
                   alignment: Alignment.center,
-                  padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+                  padding: const EdgeInsets.symmetric(
+                      horizontal: 8, vertical: 4),
                   decoration: BoxDecoration(
                     color: AppTheme.cardColor(context),
                     borderRadius: BorderRadius.circular(6),
-                    border: Border.all(color: AppTheme.goldAccent),
+                    border: Border.all(
+                        color: AppTheme.accentColor(context)),
                   ),
                   child: Text(
                     '${state.currentBpm} BPM',
                     style: GoogleFonts.outfit(
                       fontWeight: FontWeight.bold,
                       fontSize: 12,
-                      color: AppTheme.goldAccent,
+                      color: AppTheme.accentColor(context),
                     ),
                   ),
                 ),
@@ -506,109 +508,6 @@ class _NotationPerformanceScreenState extends ConsumerState<NotationPerformanceS
             ),
           ],
         ),
-      ),
-    );
-  }
-
-  void _showSpotifySearchDialog(SongModel song) {
-    final searchController = TextEditingController(text: song.title);
-    bool isSearching = false;
-
-    showDialog(
-      context: context,
-      builder: (ctx) => StatefulBuilder(
-        builder: (ctx, setDialogState) {
-          void performSearchAndPlay() async {
-            final query = searchController.text.trim();
-            if (query.isEmpty) return;
-
-            // 1. Immediately launch Spotify in new browser tab
-            final spotifySearchUrl =
-                'https://open.spotify.com/search/${Uri.encodeComponent(query)}';
-            await SpotifyService.openSpotifyTrackInBrowser(spotifySearchUrl);
-
-            setDialogState(() => isSearching = true);
-            final results = await SpotifyService.searchSongs(query);
-
-            if (results.isNotEmpty) {
-              final topTrack = results.first;
-              final audioUrl = topTrack.previewUrl ?? topTrack.spotifyUrl;
-              final updated = song.copyWith(audioTrackUrl: audioUrl);
-
-              await ref.read(songsNotifierProvider.notifier).saveSong(updated);
-              await FirestoreService.saveSongToDatabase(updated);
-              await ref.read(playerProvider.notifier).loadSong(updated);
-              await ref.read(playerProvider.notifier).play();
-            } else {
-              setDialogState(() {
-                isSearching = false;
-              });
-            }
-
-            if (ctx.mounted) {
-              Navigator.pop(ctx);
-            }
-          }
-
-          return AlertDialog(
-            backgroundColor: AppTheme.cardColor(context),
-            title: Row(
-              children: [
-                const Icon(Icons.music_note, color: AppTheme.goldAccent),
-                const SizedBox(width: 8),
-                Expanded(
-                  child: Text(
-                    'Search & Play on Spotify',
-                    style: GoogleFonts.outfit(color: AppTheme.goldAccent, fontWeight: FontWeight.bold, fontSize: 16),
-                  ),
-                ),
-              ],
-            ),
-            content: SizedBox(
-              width: double.maxFinite,
-              child: Column(
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  TextField(
-                    controller: searchController,
-                    autofocus: true,
-                    decoration: InputDecoration(
-                      hintText: 'Type song title or artist...',
-                      suffixIcon: IconButton(
-                        icon: const Icon(Icons.search, color: AppTheme.goldAccent, size: 24),
-                        tooltip: 'Search & Open on Spotify',
-                        onPressed: performSearchAndPlay,
-                      ),
-                      border: OutlineInputBorder(borderRadius: BorderRadius.circular(8)),
-                    ),
-                    onSubmitted: (_) => performSearchAndPlay(),
-                  ),
-                  const SizedBox(height: 14),
-                  if (isSearching)
-                    const CircularProgressIndicator(color: AppTheme.goldAccent)
-                  else
-                    Text(
-                      'Click search to open Spotify & play audio track in background.',
-                      style: GoogleFonts.notoSansDevanagari(fontSize: 12, color: Colors.white70),
-                      textAlign: TextAlign.center,
-                    ),
-                ],
-              ),
-            ),
-            actions: [
-              TextButton(
-                onPressed: () => Navigator.pop(ctx),
-                child: const Text('CANCEL'),
-              ),
-              ElevatedButton.icon(
-                style: ElevatedButton.styleFrom(backgroundColor: AppTheme.goldAccent),
-                onPressed: performSearchAndPlay,
-                icon: const Icon(Icons.open_in_new, color: Colors.black, size: 18),
-                label: const Text('SEARCH & PLAY ON SPOTIFY', style: TextStyle(color: Colors.black, fontWeight: FontWeight.bold)),
-              ),
-            ],
-          );
-        },
       ),
     );
   }

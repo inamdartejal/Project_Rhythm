@@ -25,7 +25,7 @@ class NotationGridBlock extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     // Section Marker badge styling
-    Color badgeColor = AppTheme.goldAccent;
+    Color badgeColor = AppTheme.pinkAccent;
     if (block.sectionMarker != null) {
       final marker = block.sectionMarker!.toUpperCase();
       if (marker.startsWith('M')) {
@@ -33,7 +33,7 @@ class NotationGridBlock extends StatelessWidget {
       } else if (marker.startsWith('S')) {
         badgeColor = const Color(0xFF10B981); // Green for Antara (Stanza)
       } else if (marker.contains('PICK') || block.isPickup) {
-        badgeColor = const Color(0xFFF59E0B); // Amber for Pickup
+        badgeColor = const Color(0xFFFF7043); // Orange for Pickup
       } else if (marker.contains('FADE') || marker.contains('STOP') || block.isStop) {
         badgeColor = const Color(0xFFEF4444); // Red for Stop/Fade
       } else {
@@ -51,23 +51,23 @@ class NotationGridBlock extends StatelessWidget {
         margin: const EdgeInsets.symmetric(horizontal: 4, vertical: 6),
         decoration: BoxDecoration(
           color: isActive
-              ? AppTheme.goldAccent.withValues(alpha: 0.22)
+              ? AppTheme.pinkAccent.withValues(alpha: 0.22)
               : isSelected
-                  ? AppTheme.amberAccent.withValues(alpha: 0.22)
+                  ? AppTheme.orangeAccent.withValues(alpha: 0.22)
                   : AppTheme.cardColor(context),
           borderRadius: BorderRadius.circular(8),
           border: Border.all(
             color: isActive
-                ? AppTheme.goldAccent
+                ? AppTheme.pinkAccent
                 : isSelected
-                    ? AppTheme.amberAccent
+                    ? AppTheme.orangeAccent
                     : AppTheme.cardBorderColor(context),
             width: isActive ? 2.5 : (isSelected ? 2 : 1),
           ),
           boxShadow: isActive
               ? [
                   BoxShadow(
-                    color: AppTheme.goldAccent.withValues(alpha: 0.4),
+                    color: AppTheme.pinkAccent.withValues(alpha: 0.4),
                     blurRadius: 10,
                     spreadRadius: 2,
                   ),
@@ -114,7 +114,7 @@ class NotationGridBlock extends StatelessWidget {
 
   Widget _buildDoubleBar(BuildContext context, {required bool isLeft}) {
     final barColor = isActive
-        ? AppTheme.goldAccent
+        ? AppTheme.pinkAccent
         : (Theme.of(context).brightness == Brightness.dark ? Colors.white70 : Colors.black87);
 
     return Container(
@@ -201,7 +201,7 @@ class NotationGridBlock extends StatelessWidget {
             style: GoogleFonts.outfit(
               fontSize: 32,
               fontWeight: FontWeight.w900,
-              color: AppTheme.goldAccent,
+              color: AppTheme.pinkAccent,
               height: 1.0,
             ),
           ),
@@ -233,7 +233,7 @@ class NotationGridBlock extends StatelessWidget {
             fontSize: 34,
             fontWeight: FontWeight.w900,
             color: isActive
-                ? AppTheme.goldAccent
+                ? AppTheme.pinkAccent
                 : (isDark ? Colors.white : Colors.black87),
             letterSpacing: 1.0,
             height: 1.0,
@@ -245,7 +245,7 @@ class NotationGridBlock extends StatelessWidget {
             fontSize: 8,
             fontWeight: FontWeight.bold,
             letterSpacing: 1.2,
-            color: isActive ? AppTheme.goldAccent : Colors.grey,
+            color: isActive ? AppTheme.pinkAccent : Colors.grey,
           ),
         ),
       ],
@@ -305,7 +305,7 @@ class NotationGridBlock extends StatelessWidget {
       return Text(
         block.customText!,
         style: GoogleFonts.notoSansDevanagari(
-          color: AppTheme.amberAccent,
+          color: AppTheme.orangeAccent,
           fontSize: 10,
         ),
         maxLines: 1,

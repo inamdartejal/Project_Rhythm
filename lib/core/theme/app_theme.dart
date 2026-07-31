@@ -2,39 +2,69 @@ import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 
 class AppTheme {
-  // Dark Theme Palette
-  static const Color darkBackgroundColor = Color(0xFF0F0F16);
-  static const Color darkCardColor = Color(0xFF1B1B26);
-  static const Color darkCardBorderColor = Color(0xFF2E2E42);
+  // ── New Pink / Orange Palette ──
 
-  // Light Theme Palette
-  static const Color lightBackgroundColor = Color(0xFFF8FAFC);
-  static const Color lightCardColor = Color(0xFFFFFFFF);
-  static const Color lightCardBorderColor = Color(0xFFE2E8F0);
+  // Primary Accents
+  static const Color pinkAccent = Color(0xFFE91E63);
+  static const Color deepPink = Color(0xFFC2185B);
+  static const Color orangeAccent = Color(0xFFFF7043);
+  static const Color deepOrange = Color(0xFFE64A19);
+  static const Color goldAccent = Color(0xFFFFB74D);
+  static const Color amberAccent = Color(0xFFFFC107);
 
-  // Common Accents
-  static const Color goldAccent = Color(0xFFFFD700);
-  static const Color darkGoldAccent = Color(0xFFD97706);
-  static const Color amberAccent = Color(0xFFF59E0B);
+  // Functional Colors
   static const Color tealAccent = Color(0xFF10B981);
   static const Color redStopColor = Color(0xFFEF4444);
   static const Color purpleSectionColor = Color(0xFF8B5CF6);
-  static const Color textPrimaryDark = Color(0xFFF9FAFB);
-  static const Color textSecondaryDark = Color(0xFF9CA3AF);
-  static const Color textPrimaryLight = Color(0xFF0F172A);
-  static const Color textSecondaryLight = Color(0xFF475569);
 
+  // Dark Theme Palette
+  static const Color darkBackgroundColor = Color(0xFF1A1A2E);
+  static const Color darkCardColor = Color(0xFF262640);
+  static const Color darkCardBorderColor = Color(0xFF3D3D5C);
+
+  // Light Theme Palette
+  static const Color lightBackgroundColor = Color(0xFFFFF5F5);
+  static const Color lightCardColor = Color(0xFFFFFFFF);
+  static const Color lightCardBorderColor = Color(0xFFFFCDD2);
+
+  // Text Colors
+  static const Color textPrimaryDark = Color(0xFFF9FAFB);
+  static const Color textSecondaryDark = Color(0xFFB0A8C0);
+  static const Color textPrimaryLight = Color(0xFF1A1A2E);
+  static const Color textSecondaryLight = Color(0xFF6B5B7B);
+
+  // Gradients
+  static const LinearGradient primaryGradient = LinearGradient(
+    colors: [pinkAccent, orangeAccent],
+    begin: Alignment.topLeft,
+    end: Alignment.bottomRight,
+  );
+
+  static const LinearGradient darkHeroGradient = LinearGradient(
+    colors: [Color(0xFF2D1B4E), Color(0xFF4A1942), Color(0xFF6B2D3E)],
+    begin: Alignment.topLeft,
+    end: Alignment.bottomRight,
+  );
+
+  static const LinearGradient lightHeroGradient = LinearGradient(
+    colors: [Color(0xFFFFE0E6), Color(0xFFFFCCBC)],
+    begin: Alignment.topLeft,
+    end: Alignment.bottomRight,
+  );
+
+  // ── Dark Theme ──
   static ThemeData get darkTheme {
     final baseTextTheme = ThemeData.dark().textTheme;
     final devanagariFont = GoogleFonts.notoSansDevanagariTextTheme(baseTextTheme);
 
     return ThemeData(
       brightness: Brightness.dark,
+      splashFactory: InkRipple.splashFactory,
       scaffoldBackgroundColor: darkBackgroundColor,
-      primaryColor: goldAccent,
+      primaryColor: pinkAccent,
       colorScheme: const ColorScheme.dark(
-        primary: goldAccent,
-        secondary: amberAccent,
+        primary: pinkAccent,
+        secondary: orangeAccent,
         surface: darkCardColor,
         error: redStopColor,
       ),
@@ -42,7 +72,7 @@ class AppTheme {
         color: darkCardColor,
         elevation: 4,
         shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(12),
+          borderRadius: BorderRadius.circular(14),
           side: const BorderSide(color: darkCardBorderColor, width: 1),
         ),
       ),
@@ -55,14 +85,14 @@ class AppTheme {
           fontSize: 20,
           fontWeight: FontWeight.bold,
         ),
-        iconTheme: const IconThemeData(color: goldAccent),
+        iconTheme: const IconThemeData(color: pinkAccent),
       ),
       chipTheme: ChipThemeData(
         backgroundColor: darkCardColor,
-        selectedColor: goldAccent.withValues(alpha: 0.2),
-        secondarySelectedColor: goldAccent,
+        selectedColor: pinkAccent.withValues(alpha: 0.25),
+        secondarySelectedColor: pinkAccent,
         labelStyle: const TextStyle(color: textPrimaryDark, fontSize: 12),
-        secondaryLabelStyle: const TextStyle(color: goldAccent, fontSize: 12),
+        secondaryLabelStyle: const TextStyle(color: pinkAccent, fontSize: 12),
         padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
         shape: RoundedRectangleBorder(
           borderRadius: BorderRadius.circular(20),
@@ -70,11 +100,15 @@ class AppTheme {
         ),
       ),
       sliderTheme: const SliderThemeData(
-        activeTrackColor: goldAccent,
+        activeTrackColor: pinkAccent,
         inactiveTrackColor: darkCardBorderColor,
-        thumbColor: goldAccent,
-        valueIndicatorColor: amberAccent,
-        valueIndicatorTextStyle: TextStyle(color: Colors.black, fontWeight: FontWeight.bold),
+        thumbColor: orangeAccent,
+        valueIndicatorColor: deepPink,
+        valueIndicatorTextStyle: TextStyle(color: Colors.white, fontWeight: FontWeight.bold),
+      ),
+      floatingActionButtonTheme: const FloatingActionButtonThemeData(
+        backgroundColor: pinkAccent,
+        foregroundColor: Colors.white,
       ),
       textTheme: devanagariFont.copyWith(
         displayLarge: GoogleFonts.outfit(color: textPrimaryDark, fontWeight: FontWeight.w800),
@@ -87,17 +121,19 @@ class AppTheme {
     );
   }
 
+  // ── Light Theme ──
   static ThemeData get lightTheme {
     final baseTextTheme = ThemeData.light().textTheme;
     final devanagariFont = GoogleFonts.notoSansDevanagariTextTheme(baseTextTheme);
 
     return ThemeData(
       brightness: Brightness.light,
+      splashFactory: InkRipple.splashFactory,
       scaffoldBackgroundColor: lightBackgroundColor,
-      primaryColor: darkGoldAccent,
+      primaryColor: deepPink,
       colorScheme: const ColorScheme.light(
-        primary: darkGoldAccent,
-        secondary: amberAccent,
+        primary: deepPink,
+        secondary: orangeAccent,
         surface: lightCardColor,
         error: redStopColor,
       ),
@@ -105,7 +141,7 @@ class AppTheme {
         color: lightCardColor,
         elevation: 2,
         shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(12),
+          borderRadius: BorderRadius.circular(14),
           side: const BorderSide(color: lightCardBorderColor, width: 1),
         ),
       ),
@@ -118,14 +154,14 @@ class AppTheme {
           fontSize: 20,
           fontWeight: FontWeight.bold,
         ),
-        iconTheme: const IconThemeData(color: darkGoldAccent),
+        iconTheme: const IconThemeData(color: deepPink),
       ),
       chipTheme: ChipThemeData(
         backgroundColor: lightCardColor,
-        selectedColor: darkGoldAccent.withValues(alpha: 0.2),
-        secondarySelectedColor: darkGoldAccent,
+        selectedColor: deepPink.withValues(alpha: 0.15),
+        secondarySelectedColor: deepPink,
         labelStyle: const TextStyle(color: textPrimaryLight, fontSize: 12),
-        secondaryLabelStyle: const TextStyle(color: darkGoldAccent, fontSize: 12),
+        secondaryLabelStyle: const TextStyle(color: deepPink, fontSize: 12),
         padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
         shape: RoundedRectangleBorder(
           borderRadius: BorderRadius.circular(20),
@@ -133,11 +169,15 @@ class AppTheme {
         ),
       ),
       sliderTheme: const SliderThemeData(
-        activeTrackColor: darkGoldAccent,
+        activeTrackColor: deepPink,
         inactiveTrackColor: lightCardBorderColor,
-        thumbColor: darkGoldAccent,
-        valueIndicatorColor: amberAccent,
+        thumbColor: orangeAccent,
+        valueIndicatorColor: deepPink,
         valueIndicatorTextStyle: TextStyle(color: Colors.white, fontWeight: FontWeight.bold),
+      ),
+      floatingActionButtonTheme: const FloatingActionButtonThemeData(
+        backgroundColor: deepPink,
+        foregroundColor: Colors.white,
       ),
       textTheme: devanagariFont.copyWith(
         displayLarge: GoogleFonts.outfit(color: textPrimaryLight, fontWeight: FontWeight.w800),
@@ -150,12 +190,20 @@ class AppTheme {
     );
   }
 
-  // Helper alias for card color depending on theme brightness
+  // ── Helpers ──
   static Color cardColor(BuildContext context) {
     return Theme.of(context).brightness == Brightness.dark ? darkCardColor : lightCardColor;
   }
 
   static Color cardBorderColor(BuildContext context) {
     return Theme.of(context).brightness == Brightness.dark ? darkCardBorderColor : lightCardBorderColor;
+  }
+
+  static Color accentColor(BuildContext context) {
+    return Theme.of(context).brightness == Brightness.dark ? pinkAccent : deepPink;
+  }
+
+  static Color secondaryAccent(BuildContext context) {
+    return Theme.of(context).brightness == Brightness.dark ? orangeAccent : deepOrange;
   }
 }

@@ -111,7 +111,7 @@ class _AddEditSongDialogState extends State<AddEditSongDialog> {
       shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
       title: Text(
         isEditing ? 'Edit Song Metadata' : 'Create New Rhythm Sheet',
-        style: GoogleFonts.outfit(color: AppTheme.goldAccent, fontWeight: FontWeight.bold),
+        style: GoogleFonts.outfit(color: AppTheme.pinkAccent, fontWeight: FontWeight.bold),
       ),
       content: SingleChildScrollView(
         child: Form(
@@ -237,7 +237,7 @@ class _AddEditSongDialogState extends State<AddEditSongDialog> {
         ElevatedButton(
           onPressed: _submit,
           style: ElevatedButton.styleFrom(
-            backgroundColor: AppTheme.goldAccent,
+            backgroundColor: AppTheme.pinkAccent,
             foregroundColor: Colors.black,
           ),
           child: Text(isEditing ? 'SAVE CHANGES' : 'CREATE SONG'),

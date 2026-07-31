@@ -36,6 +36,7 @@ class InstrumentSelectionScreen extends ConsumerWidget {
     final songsAsync = ref.watch(songsNotifierProvider);
     final lang = ref.watch(languageProvider);
     final themeMode = ref.watch(themeProvider);
+    final isDark = Theme.of(context).brightness == Brightness.dark;
 
     return Scaffold(
       appBar: AppBar(
@@ -44,31 +45,35 @@ class InstrumentSelectionScreen extends ConsumerWidget {
             Container(
               padding: const EdgeInsets.all(6),
               decoration: BoxDecoration(
-                color: AppTheme.goldAccent.withValues(alpha: 0.2),
+                gradient: AppTheme.primaryGradient,
                 shape: BoxShape.circle,
               ),
-              child: const Icon(Icons.music_note, color: AppTheme.goldAccent, size: 20),
+              child: const Icon(Icons.music_note, color: Colors.white, size: 18),
             ),
             const SizedBox(width: 10),
-            Text(
-              AppStrings.get('app_title', lang),
-              style: GoogleFonts.outfit(
-                fontSize: 22,
-                fontWeight: FontWeight.w900,
-                color: AppTheme.goldAccent,
-                letterSpacing: 0.5,
+            ShaderMask(
+              shaderCallback: (bounds) =>
+                  AppTheme.primaryGradient.createShader(bounds),
+              child: Text(
+                AppStrings.get('app_title', lang),
+                style: GoogleFonts.outfit(
+                  fontSize: 22,
+                  fontWeight: FontWeight.w900,
+                  color: Colors.white,
+                ),
               ),
             ),
           ],
         ),
         actions: [
-          // Language Switcher Button (ENG / मराठी)
+          // Language Switcher
           TextButton.icon(
-            icon: const Icon(Icons.language, size: 18, color: AppTheme.goldAccent),
+            icon: Icon(Icons.language, size: 18,
+                color: AppTheme.accentColor(context)),
             label: Text(
               AppStrings.get('lang_toggle', lang),
               style: GoogleFonts.notoSansDevanagari(
-                color: AppTheme.goldAccent,
+                color: AppTheme.accentColor(context),
                 fontWeight: FontWeight.bold,
               ),
             ),
@@ -77,11 +82,11 @@ class InstrumentSelectionScreen extends ConsumerWidget {
             },
           ),
 
-          // Light / Dark Theme Mode Switcher
+          // Theme Toggle
           IconButton(
             icon: Icon(
               themeMode == ThemeMode.dark ? Icons.light_mode : Icons.dark_mode,
-              color: AppTheme.goldAccent,
+              color: AppTheme.accentColor(context),
             ),
             tooltip: AppStrings.get('theme_toggle', lang),
             onPressed: () {
@@ -96,6 +101,7 @@ class InstrumentSelectionScreen extends ConsumerWidget {
               final confirm = await showDialog<bool>(
                 context: context,
                 builder: (ctx) => AlertDialog(
+                  backgroundColor: AppTheme.cardColor(context),
                   title: Text(AppStrings.get('reset_data', lang)),
                   content: Text(AppStrings.get('reset_confirm', lang)),
                   actions: [
@@ -105,8 +111,10 @@ class InstrumentSelectionScreen extends ConsumerWidget {
                     ),
                     ElevatedButton(
                       onPressed: () => Navigator.pop(ctx, true),
-                      style: ElevatedButton.styleFrom(backgroundColor: AppTheme.goldAccent),
-                      child: const Text('Reset', style: TextStyle(color: Colors.black)),
+                      style: ElevatedButton.styleFrom(
+                          backgroundColor: AppTheme.pinkAccent),
+                      child: const Text('Reset',
+                          style: TextStyle(color: Colors.white)),
                     ),
                   ],
                 ),
@@ -132,17 +140,15 @@ class InstrumentSelectionScreen extends ConsumerWidget {
               margin: const EdgeInsets.all(16),
               padding: const EdgeInsets.all(20),
               decoration: BoxDecoration(
-                gradient: const LinearGradient(
-                  colors: [Color(0xFF1F1C2C), Color(0xFF928DAB)],
-                  begin: Alignment.topLeft,
-                  end: Alignment.bottomRight,
-                ),
+                gradient: isDark
+                    ? AppTheme.darkHeroGradient
+                    : AppTheme.lightHeroGradient,
                 borderRadius: BorderRadius.circular(16),
-                boxShadow: const [
+                boxShadow: [
                   BoxShadow(
-                    color: Colors.black45,
-                    blurRadius: 12,
-                    offset: Offset(0, 4),
+                    color: AppTheme.pinkAccent.withValues(alpha: isDark ? 0.15 : 0.1),
+                    blurRadius: 16,
+                    offset: const Offset(0, 4),
                   ),
                 ],
               ),
@@ -151,7 +157,8 @@ class InstrumentSelectionScreen extends ConsumerWidget {
                 children: [
                   Row(
                     children: [
-                      const Icon(Icons.graphic_eq, color: AppTheme.goldAccent, size: 28),
+                      const Icon(Icons.graphic_eq,
+                          color: AppTheme.orangeAccent, size: 28),
                       const SizedBox(width: 12),
                       Expanded(
                         child: Text(
@@ -159,7 +166,7 @@ class InstrumentSelectionScreen extends ConsumerWidget {
                           style: GoogleFonts.outfit(
                             fontSize: 19,
                             fontWeight: FontWeight.bold,
-                            color: Colors.white,
+                            color: isDark ? Colors.white : AppTheme.textPrimaryLight,
                           ),
                         ),
                       ),
@@ -170,7 +177,7 @@ class InstrumentSelectionScreen extends ConsumerWidget {
                     AppStrings.get('hero_subtitle', lang),
                     style: GoogleFonts.notoSansDevanagari(
                       fontSize: 13,
-                      color: Colors.white70,
+                      color: isDark ? Colors.white70 : AppTheme.textSecondaryLight,
                       height: 1.4,
                     ),
                   ),
@@ -189,7 +196,7 @@ class InstrumentSelectionScreen extends ConsumerWidget {
                   fontSize: 14,
                   fontWeight: FontWeight.w800,
                   letterSpacing: 1.5,
-                  color: Theme.of(context).brightness == Brightness.dark
+                  color: isDark
                       ? AppTheme.textSecondaryDark
                       : AppTheme.textSecondaryLight,
                 ),
@@ -201,9 +208,11 @@ class InstrumentSelectionScreen extends ConsumerWidget {
           instrumentsAsync.when(
             data: (instruments) {
               return SliverPadding(
-                padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+                padding:
+                    const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
                 sliver: SliverGrid(
-                  gridDelegate: const SliverGridDelegateWithMaxCrossAxisExtent(
+                  gridDelegate:
+                      const SliverGridDelegateWithMaxCrossAxisExtent(
                     maxCrossAxisExtent: 260,
                     mainAxisExtent: 180,
                     crossAxisSpacing: 14,
@@ -213,12 +222,13 @@ class InstrumentSelectionScreen extends ConsumerWidget {
                     (context, index) {
                       final instrument = instruments[index];
                       final songsCount = songsAsync.maybeWhen(
-                        data: (songs) =>
-                            songs.where((s) => s.instrumentId == instrument.id).length,
+                        data: (songs) => songs
+                            .where((s) => s.instrumentId == instrument.id)
+                            .length,
                         orElse: () => 0,
                       );
-
-                      return _buildInstrumentCard(context, ref, instrument, songsCount, lang);
+                      return _buildInstrumentCard(
+                          context, ref, instrument, songsCount, lang);
                     },
                     childCount: instruments.length,
                   ),
@@ -226,10 +236,13 @@ class InstrumentSelectionScreen extends ConsumerWidget {
               );
             },
             loading: () => const SliverFillRemaining(
-              child: Center(child: CircularProgressIndicator(color: AppTheme.goldAccent)),
+              child: Center(
+                  child: CircularProgressIndicator(
+                      color: AppTheme.pinkAccent)),
             ),
             error: (err, stack) => SliverFillRemaining(
-              child: Center(child: Text('Error loading instruments: $err')),
+              child:
+                  Center(child: Text('Error loading instruments: $err')),
             ),
           ),
 
@@ -237,24 +250,39 @@ class InstrumentSelectionScreen extends ConsumerWidget {
           SliverToBoxAdapter(
             child: Padding(
               padding: const EdgeInsets.all(16.0),
-              child: OutlinedButton.icon(
-                onPressed: () {
-                  ref.read(selectedInstrumentIdProvider.notifier).state = null;
-                  context.push('/songs');
-                },
-                icon: const Icon(Icons.library_music, color: AppTheme.goldAccent),
-                label: Text(
-                  AppStrings.get('browse_all_songs', lang),
-                  style: GoogleFonts.outfit(
-                    color: AppTheme.goldAccent,
-                    fontWeight: FontWeight.bold,
-                    fontSize: 14,
-                  ),
+              child: Container(
+                decoration: BoxDecoration(
+                  gradient: AppTheme.primaryGradient,
+                  borderRadius: BorderRadius.circular(12),
+                  boxShadow: [
+                    BoxShadow(
+                      color: AppTheme.pinkAccent.withValues(alpha: 0.2),
+                      blurRadius: 8,
+                      offset: const Offset(0, 3),
+                    ),
+                  ],
                 ),
-                style: OutlinedButton.styleFrom(
-                  padding: const EdgeInsets.symmetric(vertical: 16),
-                  side: const BorderSide(color: AppTheme.goldAccent, width: 1.5),
-                  shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+                child: ElevatedButton.icon(
+                  onPressed: () {
+                    ref.read(selectedInstrumentIdProvider.notifier).state = null;
+                    context.push('/songs');
+                  },
+                  icon: const Icon(Icons.library_music, color: Colors.white),
+                  label: Text(
+                    AppStrings.get('browse_all_songs', lang),
+                    style: GoogleFonts.outfit(
+                      color: Colors.white,
+                      fontWeight: FontWeight.bold,
+                      fontSize: 14,
+                    ),
+                  ),
+                  style: ElevatedButton.styleFrom(
+                    backgroundColor: Colors.transparent,
+                    shadowColor: Colors.transparent,
+                    padding: const EdgeInsets.symmetric(vertical: 16),
+                    shape: RoundedRectangleBorder(
+                        borderRadius: BorderRadius.circular(12)),
+                  ),
                 ),
               ),
             ),
@@ -272,6 +300,7 @@ class InstrumentSelectionScreen extends ConsumerWidget {
     AppLanguage lang,
   ) {
     final iconData = _getInstrumentIcon(instrument.iconName);
+    final isDark = Theme.of(context).brightness == Brightness.dark;
 
     return InkWell(
       onTap: () {
@@ -283,10 +312,11 @@ class InstrumentSelectionScreen extends ConsumerWidget {
         decoration: BoxDecoration(
           color: AppTheme.cardColor(context),
           borderRadius: BorderRadius.circular(16),
-          border: Border.all(color: AppTheme.cardBorderColor(context), width: 1),
+          border:
+              Border.all(color: AppTheme.cardBorderColor(context), width: 1),
           boxShadow: [
             BoxShadow(
-              color: Colors.black.withValues(alpha: 0.1),
+              color: Colors.black.withValues(alpha: 0.08),
               blurRadius: 8,
               offset: const Offset(0, 4),
             ),
@@ -304,22 +334,24 @@ class InstrumentSelectionScreen extends ConsumerWidget {
                   Container(
                     padding: const EdgeInsets.all(10),
                     decoration: BoxDecoration(
-                      color: AppTheme.goldAccent.withValues(alpha: 0.15),
+                      gradient: AppTheme.primaryGradient,
                       borderRadius: BorderRadius.circular(12),
                     ),
-                    child: Icon(iconData, color: AppTheme.goldAccent, size: 22),
+                    child: Icon(iconData, color: Colors.white, size: 22),
                   ),
                   Container(
-                    padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+                    padding: const EdgeInsets.symmetric(
+                        horizontal: 8, vertical: 4),
                     decoration: BoxDecoration(
-                      color: Colors.black12,
+                      color: AppTheme.pinkAccent.withValues(alpha: 0.12),
                       borderRadius: BorderRadius.circular(12),
-                      border: Border.all(color: AppTheme.cardBorderColor(context)),
+                      border: Border.all(
+                          color: AppTheme.pinkAccent.withValues(alpha: 0.3)),
                     ),
                     child: Text(
                       '$songCount ${AppStrings.get('songs_count', lang)}',
                       style: GoogleFonts.outfit(
-                        color: AppTheme.goldAccent,
+                        color: AppTheme.accentColor(context),
                         fontSize: 11,
                         fontWeight: FontWeight.bold,
                       ),
@@ -343,7 +375,7 @@ class InstrumentSelectionScreen extends ConsumerWidget {
                     instrument.description,
                     style: GoogleFonts.notoSansDevanagari(
                       fontSize: 11,
-                      color: Theme.of(context).brightness == Brightness.dark
+                      color: isDark
                           ? AppTheme.textSecondaryDark
                           : AppTheme.textSecondaryLight,
                     ),

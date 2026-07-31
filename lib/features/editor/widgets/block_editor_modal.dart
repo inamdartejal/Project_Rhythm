@@ -164,7 +164,7 @@ class _BlockEditorModalState extends State<BlockEditorModal> {
                 style: GoogleFonts.outfit(
                   fontSize: 20,
                   fontWeight: FontWeight.bold,
-                  color: AppTheme.goldAccent,
+                  color: AppTheme.pinkAccent,
                 ),
               ),
               if (widget.onDelete != null)
@@ -183,14 +183,14 @@ class _BlockEditorModalState extends State<BlockEditorModal> {
           // 1. Repeat Bar % Checkbox
           Container(
             decoration: BoxDecoration(
-              color: _isRepeatPrevious ? AppTheme.goldAccent.withValues(alpha: 0.12) : Colors.black12,
+              color: _isRepeatPrevious ? AppTheme.pinkAccent.withValues(alpha: 0.12) : Colors.black12,
               borderRadius: BorderRadius.circular(8),
               border: Border.all(
-                color: _isRepeatPrevious ? AppTheme.goldAccent : AppTheme.cardBorderColor(context),
+                color: _isRepeatPrevious ? AppTheme.pinkAccent : AppTheme.cardBorderColor(context),
               ),
             ),
             child: CheckboxListTile(
-              activeColor: AppTheme.goldAccent,
+              activeColor: AppTheme.pinkAccent,
               checkColor: Colors.black,
               title: Text(
                 'Repeat Previous Bar (%)',
@@ -219,11 +219,11 @@ class _BlockEditorModalState extends State<BlockEditorModal> {
                     style: GoogleFonts.outfit(fontSize: 18, fontWeight: FontWeight.bold),
                     decoration: InputDecoration(
                       labelText: 'Beat Count (e.g. 8, 13, 16, 58)',
-                      labelStyle: const TextStyle(color: AppTheme.goldAccent),
+                      labelStyle: const TextStyle(color: AppTheme.pinkAccent),
                       filled: true,
                       border: OutlineInputBorder(borderRadius: BorderRadius.circular(8)),
                       focusedBorder: const OutlineInputBorder(
-                        borderSide: BorderSide(color: AppTheme.goldAccent, width: 2),
+                        borderSide: BorderSide(color: AppTheme.pinkAccent, width: 2),
                       ),
                     ),
                   ),
@@ -237,7 +237,7 @@ class _BlockEditorModalState extends State<BlockEditorModal> {
                     return ActionChip(
                       label: Text('$b'),
                       backgroundColor: _beatCountController.text == '$b'
-                          ? AppTheme.goldAccent
+                          ? AppTheme.pinkAccent
                           : AppTheme.cardColor(context),
                       labelStyle: TextStyle(
                         color: _beatCountController.text == '$b' ? Colors.black : Colors.white,
@@ -306,7 +306,7 @@ class _BlockEditorModalState extends State<BlockEditorModal> {
               return ChoiceChip(
                 label: Text(marker),
                 selected: isSelected,
-                selectedColor: AppTheme.goldAccent,
+                selectedColor: AppTheme.pinkAccent,
                 labelStyle: TextStyle(
                   color: isSelected ? Colors.black : Colors.white,
                   fontWeight: isSelected ? FontWeight.bold : FontWeight.normal,
@@ -390,7 +390,7 @@ class _BlockEditorModalState extends State<BlockEditorModal> {
               ),
             ),
             style: ElevatedButton.styleFrom(
-              backgroundColor: AppTheme.goldAccent,
+              backgroundColor: AppTheme.pinkAccent,
               padding: const EdgeInsets.symmetric(vertical: 14),
               shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
             ),

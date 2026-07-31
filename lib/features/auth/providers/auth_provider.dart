@@ -22,54 +22,66 @@ class AuthNotifier extends StateNotifier<UserProfile?> {
 
   Future<void> _loadSavedSession() async {
     final prefs = await SharedPreferences.getInstance();
-    final isGuest = prefs.getBool('is_guest') ?? false;
     final email = prefs.getString('user_email');
-    if (isGuest) {
-      state = const UserProfile(
-        uid: 'guest_user',
-        email: 'guest@rhythmsheet.local',
-        displayName: 'Guest Musician',
-        isAnonymous: true,
-      );
-    } else if (email != null && email.isNotEmpty) {
+    final name = prefs.getString('user_display_name');
+    if (email != null && email.isNotEmpty) {
       state = UserProfile(
         uid: 'user_${email.hashCode}',
         email: email,
-        displayName: email.split('@').first,
+        displayName: name ?? email.split('@').first,
       );
-    } else {
-      // Default auto-login as guest for seamless rehearsal access
-      signInAsGuest();
     }
-  }
-
-  Future<void> signInAsGuest() async {
-    state = const UserProfile(
-      uid: 'guest_user',
-      email: 'guest@rhythmsheet.local',
-      displayName: 'Guest Musician',
-      isAnonymous: true,
-    );
-    final prefs = await SharedPreferences.getInstance();
-    await prefs.setBool('is_guest', true);
+    // No auto-login — user must explicitly sign in
   }
 
   Future<void> signInWithEmail(String email, String password) async {
+    // Local auth — will be replaced with Firebase Auth
+    if (password.length < 6) {
+      throw 'Password must be at least 6 characters';
+    }
+    final prefs = await SharedPreferences.getInstance();
+    final storedEmail = prefs.getString('user_email');
+    final storedPassword = prefs.getString('user_password');
+
+    // If user has registered before, validate credentials
+    if (storedEmail != null && storedEmail == email) {
+      if (storedPassword != null && storedPassword != password) {
+        throw 'Incorrect password';
+      }
+    }
+
+    final name = prefs.getString('user_display_name') ?? email.split('@').first;
     state = UserProfile(
       uid: 'user_${email.hashCode}',
       email: email,
-      displayName: email.split('@').first,
+      displayName: name,
+    );
+    await prefs.setString('user_email', email);
+    await prefs.setString('user_password', password);
+  }
+
+  Future<void> signUpWithEmail(String name, String email, String password) async {
+    if (name.isEmpty) throw 'Name is required';
+    if (email.isEmpty) throw 'Email is required';
+    if (password.length < 6) throw 'Password must be at least 6 characters';
+
+    state = UserProfile(
+      uid: 'user_${email.hashCode}',
+      email: email,
+      displayName: name,
     );
     final prefs = await SharedPreferences.getInstance();
-    await prefs.setBool('is_guest', false);
     await prefs.setString('user_email', email);
+    await prefs.setString('user_password', password);
+    await prefs.setString('user_display_name', name);
   }
 
   Future<void> signOut() async {
     state = null;
     final prefs = await SharedPreferences.getInstance();
-    await prefs.remove('is_guest');
     await prefs.remove('user_email');
+    await prefs.remove('user_password');
+    await prefs.remove('user_display_name');
   }
 }
 

@@ -1,26 +1,51 @@
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 
 import '../../features/instruments/screens/instrument_selection_screen.dart';
 import '../../features/songs/screens/song_list_screen.dart';
 import '../../features/player/screens/notation_performance_screen.dart';
 import '../../features/editor/screens/notation_editor_screen.dart';
 import '../../features/auth/screens/auth_screen.dart';
+import '../../features/dashboard/screens/dashboard_screen.dart';
+import '../../features/dashboard/screens/notation_history_screen.dart';
 
 final appRouter = GoRouter(
-  initialLocation: '/',
+  initialLocation: '/auth',
+  redirect: (context, state) async {
+    final prefs = await SharedPreferences.getInstance();
+    final isLoggedIn = prefs.getString('user_email') != null &&
+        prefs.getString('user_email')!.isNotEmpty;
+    final isAuthRoute = state.matchedLocation == '/auth';
+
+    if (!isLoggedIn && !isAuthRoute) {
+      return '/auth';
+    }
+    if (isLoggedIn && isAuthRoute) {
+      return '/dashboard';
+    }
+    return null;
+  },
   routes: [
     GoRoute(
       path: '/auth',
       builder: (context, state) => const AuthScreen(),
     ),
     GoRoute(
-      path: '/',
+      path: '/dashboard',
+      builder: (context, state) => const DashboardScreen(),
+    ),
+    GoRoute(
+      path: '/instruments',
       builder: (context, state) => const InstrumentSelectionScreen(),
     ),
     GoRoute(
       path: '/songs',
       builder: (context, state) => const SongListScreen(),
+    ),
+    GoRoute(
+      path: '/history',
+      builder: (context, state) => const NotationHistoryScreen(),
     ),
     GoRoute(
       path: '/song/:id/view',

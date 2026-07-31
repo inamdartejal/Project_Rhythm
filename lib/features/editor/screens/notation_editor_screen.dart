@@ -48,7 +48,7 @@ class _NotationEditorScreenState extends ConsumerState<NotationEditorScreen> {
               style: GoogleFonts.notoSansDevanagari(
                 fontSize: 16,
                 fontWeight: FontWeight.bold,
-                color: AppTheme.goldAccent,
+                color: AppTheme.pinkAccent,
               ),
             ),
             Text(
@@ -68,7 +68,7 @@ class _NotationEditorScreenState extends ConsumerState<NotationEditorScreen> {
               style: GoogleFonts.outfit(fontWeight: FontWeight.bold, color: Colors.black),
             ),
             style: ElevatedButton.styleFrom(
-              backgroundColor: AppTheme.goldAccent,
+              backgroundColor: AppTheme.pinkAccent,
               padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
             ),
           ),
@@ -120,7 +120,7 @@ class _NotationEditorScreenState extends ConsumerState<NotationEditorScreen> {
                   style: GoogleFonts.outfit(fontWeight: FontWeight.w800, color: Colors.black),
                 ),
                 style: ElevatedButton.styleFrom(
-                  backgroundColor: AppTheme.goldAccent,
+                  backgroundColor: AppTheme.pinkAccent,
                   padding: const EdgeInsets.symmetric(vertical: 14),
                 ),
               ),
@@ -157,13 +157,13 @@ class _NotationEditorScreenState extends ConsumerState<NotationEditorScreen> {
           // Manage Patterns Button
           OutlinedButton.icon(
             onPressed: () => _showPatternsDialog(song),
-            icon: const Icon(Icons.layers, size: 16, color: AppTheme.goldAccent),
+            icon: const Icon(Icons.layers, size: 16, color: AppTheme.pinkAccent),
             label: Text(
               'PATTERNS (${song.patterns.length})',
-              style: GoogleFonts.outfit(fontWeight: FontWeight.bold, color: AppTheme.goldAccent),
+              style: GoogleFonts.outfit(fontWeight: FontWeight.bold, color: AppTheme.pinkAccent),
             ),
             style: OutlinedButton.styleFrom(
-              side: const BorderSide(color: AppTheme.goldAccent),
+              side: const BorderSide(color: AppTheme.pinkAccent),
             ),
           ),
 
@@ -188,7 +188,7 @@ class _NotationEditorScreenState extends ConsumerState<NotationEditorScreen> {
                   ),
                   const SizedBox(width: 6),
                   ActionChip(
-                    avatar: const Icon(Icons.percent, size: 14, color: AppTheme.goldAccent),
+                    avatar: const Icon(Icons.percent, size: 14, color: AppTheme.pinkAccent),
                     label: const Text('+ Repeat (%)'),
                     onPressed: () => _addQuickBlock(song, isRepeat: true),
                   ),
@@ -280,7 +280,7 @@ class _NotationEditorScreenState extends ConsumerState<NotationEditorScreen> {
       builder: (ctx) => Wrap(
         children: [
           ListTile(
-            leading: const Icon(Icons.edit, color: AppTheme.goldAccent),
+            leading: const Icon(Icons.edit, color: AppTheme.pinkAccent),
             title: const Text('Edit Block Details'),
             onTap: () {
               Navigator.pop(ctx);
@@ -320,9 +320,9 @@ class _NotationEditorScreenState extends ConsumerState<NotationEditorScreen> {
             title: Row(
               mainAxisAlignment: MainAxisAlignment.spaceBetween,
               children: [
-                Text('Manage Song Patterns', style: GoogleFonts.outfit(color: AppTheme.goldAccent)),
+                Text('Manage Song Patterns', style: GoogleFonts.outfit(color: AppTheme.pinkAccent)),
                 IconButton(
-                  icon: const Icon(Icons.add, color: AppTheme.goldAccent),
+                  icon: const Icon(Icons.add, color: AppTheme.pinkAccent),
                   onPressed: () {
                     _openPatternEditDialog(song, null, setDialogState);
                   },
@@ -348,7 +348,7 @@ class _NotationEditorScreenState extends ConsumerState<NotationEditorScreen> {
                             mainAxisSize: MainAxisSize.min,
                             children: [
                               IconButton(
-                                icon: const Icon(Icons.edit, size: 18, color: AppTheme.goldAccent),
+                                icon: const Icon(Icons.edit, size: 18, color: AppTheme.pinkAccent),
                                 onPressed: () {
                                   _openPatternEditDialog(song, p, setDialogState);
                                 },
@@ -392,7 +392,7 @@ class _NotationEditorScreenState extends ConsumerState<NotationEditorScreen> {
       builder: (ctx) => AlertDialog(
         backgroundColor: AppTheme.cardColor(context),
         title: Text(pattern == null ? 'Add Pattern' : 'Edit Pattern',
-            style: GoogleFonts.outfit(color: AppTheme.goldAccent)),
+            style: GoogleFonts.outfit(color: AppTheme.pinkAccent)),
         content: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
@@ -438,7 +438,7 @@ class _NotationEditorScreenState extends ConsumerState<NotationEditorScreen> {
               parentSetState(() {});
               Navigator.pop(ctx);
             },
-            style: ElevatedButton.styleFrom(backgroundColor: AppTheme.goldAccent),
+            style: ElevatedButton.styleFrom(backgroundColor: AppTheme.pinkAccent),
             child: const Text('SAVE PATTERN', style: TextStyle(color: Colors.black)),
           ),
         ],

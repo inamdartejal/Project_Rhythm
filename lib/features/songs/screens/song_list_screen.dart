@@ -22,23 +22,30 @@ class SongListScreen extends ConsumerWidget {
     final searchQuery = ref.watch(songSearchQueryProvider);
     final lang = ref.watch(languageProvider);
     final themeMode = ref.watch(themeProvider);
+    final isDark = Theme.of(context).brightness == Brightness.dark;
 
     return Scaffold(
       appBar: AppBar(
-        title: Text(
-          selectedInstrumentId == null
-              ? AppStrings.get('all_rhythm_sheets', lang)
-              : AppStrings.get('instrument_rhythm_sheets', lang),
-          style: GoogleFonts.outfit(fontWeight: FontWeight.bold, color: AppTheme.goldAccent),
+        title: ShaderMask(
+          shaderCallback: (bounds) =>
+              AppTheme.primaryGradient.createShader(bounds),
+          child: Text(
+            selectedInstrumentId == null
+                ? AppStrings.get('all_rhythm_sheets', lang)
+                : AppStrings.get('instrument_rhythm_sheets', lang),
+            style: GoogleFonts.outfit(
+                fontWeight: FontWeight.bold, color: Colors.white),
+          ),
         ),
         actions: [
           // Language Switcher
           TextButton(
-            onPressed: () => ref.read(languageProvider.notifier).toggleLanguage(),
+            onPressed: () =>
+                ref.read(languageProvider.notifier).toggleLanguage(),
             child: Text(
               AppStrings.get('lang_toggle', lang),
               style: GoogleFonts.notoSansDevanagari(
-                color: AppTheme.goldAccent,
+                color: AppTheme.accentColor(context),
                 fontWeight: FontWeight.bold,
               ),
             ),
@@ -46,13 +53,16 @@ class SongListScreen extends ConsumerWidget {
           // Theme Switcher
           IconButton(
             icon: Icon(
-              themeMode == ThemeMode.dark ? Icons.light_mode : Icons.dark_mode,
-              color: AppTheme.goldAccent,
+              themeMode == ThemeMode.dark
+                  ? Icons.light_mode
+                  : Icons.dark_mode,
+              color: AppTheme.accentColor(context),
             ),
-            onPressed: () => ref.read(themeProvider.notifier).toggleTheme(),
+            onPressed: () =>
+                ref.read(themeProvider.notifier).toggleTheme(),
           ),
           IconButton(
-            icon: const Icon(Icons.add, color: AppTheme.goldAccent),
+            icon: Icon(Icons.add, color: AppTheme.accentColor(context)),
             tooltip: AppStrings.get('new_sheet', lang),
             onPressed: () => _openAddSongDialog(context, ref),
           ),
@@ -72,25 +82,30 @@ class SongListScreen extends ConsumerWidget {
                   },
                   decoration: InputDecoration(
                     hintText: AppStrings.get('search_hint', lang),
-                    prefixIcon: const Icon(Icons.search, color: AppTheme.goldAccent),
+                    prefixIcon: Icon(Icons.search,
+                        color: AppTheme.accentColor(context)),
                     suffixIcon: searchQuery.isNotEmpty
                         ? IconButton(
                             icon: const Icon(Icons.clear),
                             onPressed: () {
-                              ref.read(songSearchQueryProvider.notifier).state = '';
+                              ref.read(songSearchQueryProvider.notifier).state =
+                                  '';
                             },
                           )
                         : null,
                     filled: true,
                     fillColor: AppTheme.cardColor(context),
-                    contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+                    contentPadding: const EdgeInsets.symmetric(
+                        horizontal: 16, vertical: 12),
                     border: OutlineInputBorder(
                       borderRadius: BorderRadius.circular(12),
-                      borderSide: BorderSide(color: AppTheme.cardBorderColor(context)),
+                      borderSide: BorderSide(
+                          color: AppTheme.cardBorderColor(context)),
                     ),
                     focusedBorder: OutlineInputBorder(
                       borderRadius: BorderRadius.circular(12),
-                      borderSide: const BorderSide(color: AppTheme.goldAccent),
+                      borderSide: BorderSide(
+                          color: AppTheme.accentColor(context)),
                     ),
                   ),
                 ),
@@ -104,35 +119,47 @@ class SongListScreen extends ConsumerWidget {
                       child: Row(
                         children: [
                           ChoiceChip(
-                            label: Text(AppStrings.get('all_instruments', lang)),
+                            label: Text(
+                                AppStrings.get('all_instruments', lang)),
                             selected: selectedInstrumentId == null,
-                            selectedColor: AppTheme.goldAccent,
+                            selectedColor: AppTheme.pinkAccent,
                             labelStyle: TextStyle(
-                              color: selectedInstrumentId == null ? Colors.black : Colors.white,
+                              color: selectedInstrumentId == null
+                                  ? Colors.white
+                                  : (isDark ? Colors.white : AppTheme.textPrimaryLight),
                               fontWeight: FontWeight.bold,
                             ),
                             onSelected: (selected) {
                               if (selected) {
-                                ref.read(selectedInstrumentIdProvider.notifier).state = null;
+                                ref
+                                    .read(selectedInstrumentIdProvider.notifier)
+                                    .state = null;
                               }
                             },
                           ),
                           const SizedBox(width: 8),
                           ...instruments.map((inst) {
-                            final isSelected = selectedInstrumentId == inst.id;
+                            final isSelected =
+                                selectedInstrumentId == inst.id;
                             return Padding(
                               padding: const EdgeInsets.only(right: 8.0),
                               child: ChoiceChip(
                                 label: Text(inst.name),
                                 selected: isSelected,
-                                selectedColor: AppTheme.goldAccent,
+                                selectedColor: AppTheme.pinkAccent,
                                 labelStyle: TextStyle(
-                                  color: isSelected ? Colors.black : Colors.white,
-                                  fontWeight: isSelected ? FontWeight.bold : FontWeight.normal,
+                                  color: isSelected
+                                      ? Colors.white
+                                      : (isDark ? Colors.white : AppTheme.textPrimaryLight),
+                                  fontWeight: isSelected
+                                      ? FontWeight.bold
+                                      : FontWeight.normal,
                                 ),
                                 onSelected: (selected) {
-                                  ref.read(selectedInstrumentIdProvider.notifier).state =
-                                      selected ? inst.id : null;
+                                  ref
+                                      .read(selectedInstrumentIdProvider
+                                          .notifier)
+                                      .state = selected ? inst.id : null;
                                 },
                               ),
                             );
@@ -156,21 +183,35 @@ class SongListScreen extends ConsumerWidget {
                     child: Column(
                       mainAxisAlignment: MainAxisAlignment.center,
                       children: [
-                        const Icon(Icons.music_note, size: 48, color: Colors.grey),
+                        const Icon(Icons.music_note,
+                            size: 48, color: Colors.grey),
                         const SizedBox(height: 16),
                         Text(
                           AppStrings.get('no_sheets_found', lang),
                           style: GoogleFonts.outfit(fontSize: 18),
                         ),
                         const SizedBox(height: 8),
-                        ElevatedButton.icon(
-                          onPressed: () => _openAddSongDialog(context, ref),
-                          icon: const Icon(Icons.add, color: Colors.black),
-                          label: Text(
-                            AppStrings.get('create_first_sheet', lang),
-                            style: const TextStyle(color: Colors.black, fontWeight: FontWeight.bold),
+                        Container(
+                          decoration: BoxDecoration(
+                            gradient: AppTheme.primaryGradient,
+                            borderRadius: BorderRadius.circular(10),
                           ),
-                          style: ElevatedButton.styleFrom(backgroundColor: AppTheme.goldAccent),
+                          child: ElevatedButton.icon(
+                            onPressed: () =>
+                                _openAddSongDialog(context, ref),
+                            icon: const Icon(Icons.add,
+                                color: Colors.white),
+                            label: Text(
+                              AppStrings.get('create_first_sheet', lang),
+                              style: const TextStyle(
+                                  color: Colors.white,
+                                  fontWeight: FontWeight.bold),
+                            ),
+                            style: ElevatedButton.styleFrom(
+                              backgroundColor: Colors.transparent,
+                              shadowColor: Colors.transparent,
+                            ),
+                          ),
                         ),
                       ],
                     ),
@@ -189,8 +230,8 @@ class SongListScreen extends ConsumerWidget {
       ),
       floatingActionButton: FloatingActionButton.extended(
         onPressed: () => _openAddSongDialog(context, ref),
-        backgroundColor: AppTheme.goldAccent,
-        foregroundColor: Colors.black,
+        backgroundColor: AppTheme.pinkAccent,
+        foregroundColor: Colors.white,
         icon: const Icon(Icons.add),
         label: Text(
           AppStrings.get('new_sheet', lang),
@@ -253,7 +294,8 @@ class SongListScreen extends ConsumerWidget {
                             song.notes!,
                             style: GoogleFonts.notoSansDevanagari(
                               fontSize: 12,
-                              color: Theme.of(context).brightness == Brightness.dark
+                              color: Theme.of(context).brightness ==
+                                      Brightness.dark
                                   ? AppTheme.textSecondaryDark
                                   : AppTheme.textSecondaryLight,
                             ),
@@ -270,29 +312,37 @@ class SongListScreen extends ConsumerWidget {
                   color: AppTheme.cardColor(context),
                   onSelected: (val) async {
                     if (val == 'edit_meta') {
-                      final instruments = ref.read(instrumentsProvider).value ?? [];
+                      final instruments =
+                          ref.read(instrumentsProvider).value ?? [];
                       AddEditSongDialog.show(
                         context,
                         song: song,
                         instruments: instruments,
                         onSave: (updated) {
-                          ref.read(songsNotifierProvider.notifier).saveSong(updated);
+                          ref
+                              .read(songsNotifierProvider.notifier)
+                              .saveSong(updated);
                         },
                       );
                     } else if (val == 'duplicate') {
-                      final dup =
-                          await ref.read(songsNotifierProvider.notifier).duplicateSong(song);
+                      final dup = await ref
+                          .read(songsNotifierProvider.notifier)
+                          .duplicateSong(song);
                       if (context.mounted) {
                         ScaffoldMessenger.of(context).showSnackBar(
-                          SnackBar(content: Text('Duplicated to "${dup.title}"')),
+                          SnackBar(
+                              content:
+                                  Text('Duplicated to "${dup.title}"')),
                         );
                       }
                     } else if (val == 'delete') {
                       final confirm = await showDialog<bool>(
                         context: context,
                         builder: (ctx) => AlertDialog(
+                          backgroundColor: AppTheme.cardColor(context),
                           title: const Text('Delete Rhythm Sheet?'),
-                          content: Text('Are you sure you want to delete "${song.title}"?'),
+                          content: Text(
+                              'Are you sure you want to delete "${song.title}"?'),
                           actions: [
                             TextButton(
                               onPressed: () => Navigator.pop(ctx, false),
@@ -302,24 +352,29 @@ class SongListScreen extends ConsumerWidget {
                               onPressed: () => Navigator.pop(ctx, true),
                               style: ElevatedButton.styleFrom(
                                   backgroundColor: AppTheme.redStopColor),
-                              child: const Text('Delete', style: TextStyle(color: Colors.white)),
+                              child: const Text('Delete',
+                                  style: TextStyle(color: Colors.white)),
                             ),
                           ],
                         ),
                       );
                       if (confirm == true) {
-                        await ref.read(songsNotifierProvider.notifier).deleteSong(song.id);
+                        await ref
+                            .read(songsNotifierProvider.notifier)
+                            .deleteSong(song.id);
                       }
                     }
                   },
                   itemBuilder: (ctx) => [
-                    const PopupMenuItem(
+                    PopupMenuItem(
                       value: 'edit_meta',
                       child: Row(
                         children: [
-                          Icon(Icons.edit, size: 18, color: AppTheme.goldAccent),
-                          SizedBox(width: 8),
-                          Text('Edit Metadata'),
+                          Icon(Icons.edit,
+                              size: 18,
+                              color: AppTheme.accentColor(context)),
+                          const SizedBox(width: 8),
+                          const Text('Edit Metadata'),
                         ],
                       ),
                     ),
@@ -327,7 +382,8 @@ class SongListScreen extends ConsumerWidget {
                       value: 'duplicate',
                       child: Row(
                         children: [
-                          Icon(Icons.copy, size: 18, color: AppTheme.tealAccent),
+                          Icon(Icons.copy,
+                              size: 18, color: AppTheme.tealAccent),
                           SizedBox(width: 8),
                           Text('Duplicate Sheet'),
                         ],
@@ -337,7 +393,8 @@ class SongListScreen extends ConsumerWidget {
                       value: 'delete',
                       child: Row(
                         children: [
-                          Icon(Icons.delete, size: 18, color: AppTheme.redStopColor),
+                          Icon(Icons.delete,
+                              size: 18, color: AppTheme.redStopColor),
                           SizedBox(width: 8),
                           Text('Delete Sheet'),
                         ],
@@ -350,65 +407,88 @@ class SongListScreen extends ConsumerWidget {
 
             const SizedBox(height: 12),
 
-            // Chips Row: Tempo, Scale, Patterns, Blocks
+            // Chips Row
             Wrap(
               spacing: 8,
               runSpacing: 6,
               children: [
-                // Tempo BPM
                 Chip(
-                  avatar: const Icon(Icons.speed, size: 14, color: AppTheme.goldAccent),
+                  avatar: const Icon(Icons.speed,
+                      size: 14, color: AppTheme.pinkAccent),
                   label: Text('${song.tempoBpm} BPM'),
-                  backgroundColor: AppTheme.goldAccent.withValues(alpha: 0.12),
-                  side: const BorderSide(color: AppTheme.goldAccent),
+                  backgroundColor:
+                      AppTheme.pinkAccent.withValues(alpha: 0.12),
+                  side: const BorderSide(color: AppTheme.pinkAccent),
                 ),
-                // Scale
                 Chip(
-                  avatar: const Icon(Icons.music_note, size: 14, color: AppTheme.amberAccent),
+                  avatar: const Icon(Icons.music_note,
+                      size: 14, color: AppTheme.orangeAccent),
                   label: Text('Scale ${song.scale}'),
-                  backgroundColor: AppTheme.amberAccent.withValues(alpha: 0.12),
-                  side: const BorderSide(color: AppTheme.amberAccent),
+                  backgroundColor:
+                      AppTheme.orangeAccent.withValues(alpha: 0.12),
+                  side: const BorderSide(color: AppTheme.orangeAccent),
                 ),
-                // Patterns
                 Chip(
-                  avatar: const Icon(Icons.grid_on, size: 14, color: AppTheme.tealAccent),
+                  avatar: const Icon(Icons.grid_on,
+                      size: 14, color: AppTheme.tealAccent),
                   label: Text('${song.patterns.length} Patterns'),
-                  backgroundColor: AppTheme.tealAccent.withValues(alpha: 0.12),
+                  backgroundColor:
+                      AppTheme.tealAccent.withValues(alpha: 0.12),
                   side: const BorderSide(color: AppTheme.tealAccent),
                 ),
-                // Notation Blocks
                 Chip(
-                  avatar: const Icon(Icons.view_array, size: 14, color: Colors.purpleAccent),
+                  avatar: const Icon(Icons.view_array,
+                      size: 14, color: AppTheme.purpleSectionColor),
                   label: Text('${song.notationGrid.length} Bars'),
-                  backgroundColor: Colors.purpleAccent.withValues(alpha: 0.12),
-                  side: const BorderSide(color: Colors.purpleAccent),
+                  backgroundColor:
+                      AppTheme.purpleSectionColor.withValues(alpha: 0.12),
+                  side:
+                      const BorderSide(color: AppTheme.purpleSectionColor),
                 ),
               ],
             ),
 
             const SizedBox(height: 14),
 
-            // Action Buttons: Performance View vs Edit Mode
+            // Action Buttons
             Row(
               children: [
                 Expanded(
-                  child: ElevatedButton.icon(
-                    onPressed: () {
-                      context.push('/song/${song.id}/view');
-                    },
-                    icon: const Icon(Icons.play_arrow, color: Colors.black),
-                    label: Text(
-                      AppStrings.get('performance_view', lang),
-                      style: GoogleFonts.outfit(
-                        fontWeight: FontWeight.w800,
-                        color: Colors.black,
-                        fontSize: 13,
-                      ),
+                  child: Container(
+                    decoration: BoxDecoration(
+                      gradient: AppTheme.primaryGradient,
+                      borderRadius: BorderRadius.circular(10),
+                      boxShadow: [
+                        BoxShadow(
+                          color: AppTheme.pinkAccent
+                              .withValues(alpha: 0.2),
+                          blurRadius: 6,
+                          offset: const Offset(0, 2),
+                        ),
+                      ],
                     ),
-                    style: ElevatedButton.styleFrom(
-                      backgroundColor: AppTheme.goldAccent,
-                      padding: const EdgeInsets.symmetric(vertical: 12),
-                      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
+                    child: ElevatedButton.icon(
+                      onPressed: () {
+                        context.push('/song/${song.id}/view');
+                      },
+                      icon: const Icon(Icons.play_arrow,
+                          color: Colors.white),
+                      label: Text(
+                        AppStrings.get('performance_view', lang),
+                        style: GoogleFonts.outfit(
+                          fontWeight: FontWeight.w800,
+                          color: Colors.white,
+                          fontSize: 13,
+                        ),
+                      ),
+                      style: ElevatedButton.styleFrom(
+                        backgroundColor: Colors.transparent,
+                        shadowColor: Colors.transparent,
+                        padding:
+                            const EdgeInsets.symmetric(vertical: 12),
+                        shape: RoundedRectangleBorder(
+                            borderRadius: BorderRadius.circular(10)),
+                      ),
                     ),
                   ),
                 ),
@@ -423,9 +503,12 @@ class SongListScreen extends ConsumerWidget {
                     style: GoogleFonts.outfit(fontWeight: FontWeight.bold),
                   ),
                   style: OutlinedButton.styleFrom(
-                    padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
-                    side: BorderSide(color: AppTheme.cardBorderColor(context)),
-                    shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
+                    padding: const EdgeInsets.symmetric(
+                        horizontal: 14, vertical: 12),
+                    side: BorderSide(
+                        color: AppTheme.cardBorderColor(context)),
+                    shape: RoundedRectangleBorder(
+                        borderRadius: BorderRadius.circular(10)),
                   ),
                 ),
               ],
