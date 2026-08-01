@@ -1,11 +1,13 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:uuid/uuid.dart';
 import '../../../core/models/grid_block_model.dart';
 import '../../../core/models/pattern_model.dart';
 import '../../../core/theme/app_theme.dart';
+import '../../songs/providers/global_patterns_provider.dart';
 
-class BlockEditorModal extends StatefulWidget {
+class BlockEditorModal extends ConsumerStatefulWidget {
   final GridBlockModel? initialBlock;
   final List<PatternModel> availablePatterns;
   final Function(GridBlockModel updatedBlock) onSave;
@@ -48,10 +50,10 @@ class BlockEditorModal extends StatefulWidget {
   }
 
   @override
-  State<BlockEditorModal> createState() => _BlockEditorModalState();
+  ConsumerState<BlockEditorModal> createState() => _BlockEditorModalState();
 }
 
-class _BlockEditorModalState extends State<BlockEditorModal> {
+class _BlockEditorModalState extends ConsumerState<BlockEditorModal> {
   late TextEditingController _beatCountController;
   late TextEditingController _pickupTextController;
   late TextEditingController _customTextController;
@@ -109,6 +111,58 @@ class _BlockEditorModalState extends State<BlockEditorModal> {
     _pickupTextController.dispose();
     _customTextController.dispose();
     super.dispose();
+  }
+
+  void _renamePatternDialog(BuildContext context, WidgetRef ref, PatternModel pattern) {
+    final nameCtrl = TextEditingController(text: pattern.name);
+    final descCtrl = TextEditingController(text: pattern.description ?? '');
+    final bolCtrl = TextEditingController(text: pattern.bolText);
+
+    showDialog(
+      context: context,
+      builder: (ctx) => AlertDialog(
+        backgroundColor: AppTheme.cardColor(context),
+        title: Text('Rename Pattern & Description', style: GoogleFonts.outfit(color: AppTheme.pinkAccent)),
+        content: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            TextFormField(
+              controller: nameCtrl,
+              decoration: const InputDecoration(labelText: 'Pattern Name (e.g. Pattern 01 dholki tabla)'),
+            ),
+            const SizedBox(height: 12),
+            TextFormField(
+              controller: descCtrl,
+              style: GoogleFonts.notoSansDevanagari(),
+              decoration: const InputDecoration(labelText: 'Beat Description / Note (e.g. धोलकी ठेका)'),
+            ),
+            const SizedBox(height: 12),
+            TextFormField(
+              controller: bolCtrl,
+              style: GoogleFonts.notoSansDevanagari(),
+              decoration: const InputDecoration(labelText: 'Bol Phrase'),
+            ),
+          ],
+        ),
+        actions: [
+          TextButton(onPressed: () => Navigator.pop(ctx), child: const Text('CANCEL')),
+          ElevatedButton(
+            onPressed: () {
+              final updatedP = pattern.copyWith(
+                name: nameCtrl.text.trim(),
+                description: descCtrl.text.trim().isEmpty ? null : descCtrl.text.trim(),
+                bolText: bolCtrl.text.trim(),
+              );
+              ref.read(globalPatternsNotifierProvider.notifier).savePattern(updatedP);
+              Navigator.pop(ctx);
+              setState(() {});
+            },
+            style: ElevatedButton.styleFrom(backgroundColor: AppTheme.pinkAccent),
+            child: const Text('SAVE', style: TextStyle(color: Colors.black)),
+          ),
+        ],
+      ),
+    );
   }
 
   void _submit() {
@@ -256,31 +310,70 @@ class _BlockEditorModalState extends State<BlockEditorModal> {
 
             const SizedBox(height: 16),
 
-            // 3. Pattern Selector Dropdown
-            DropdownButtonFormField<String?>(
-              initialValue: _selectedPatternId,
-              dropdownColor: AppTheme.cardColor(context),
-              decoration: InputDecoration(
-                labelText: 'Select Associated Pattern',
-                filled: true,
-                border: OutlineInputBorder(borderRadius: BorderRadius.circular(8)),
-              ),
-              items: [
-                const DropdownMenuItem<String?>(
-                  value: null,
-                  child: Text('No Specific Pattern (Custom)'),
-                ),
-                ...widget.availablePatterns.map((p) {
-                  return DropdownMenuItem<String?>(
-                    value: p.id,
-                    child: Text('${p.name} - "${p.bolText}"'),
-                  );
-                }),
-              ],
-              onChanged: (val) {
-                setState(() {
-                  _selectedPatternId = val;
-                });
+            // 3. Pattern Selector Dropdown (Global + Song Patterns)
+            Consumer(
+              builder: (context, ref, _) {
+                final globalPatternsAsync = ref.watch(globalPatternsNotifierProvider);
+                final globalPatterns = globalPatternsAsync.value ?? [];
+
+                final patternMap = <String, PatternModel>{};
+                for (final p in globalPatterns) {
+                  patternMap[p.id] = p;
+                }
+                for (final p in widget.availablePatterns) {
+                  patternMap[p.id] = p;
+                }
+                final allPatterns = patternMap.values.toList();
+
+                return Row(
+                  children: [
+                    Expanded(
+                      child: DropdownButtonFormField<String?>(
+                        initialValue: _selectedPatternId,
+                        dropdownColor: AppTheme.cardColor(context),
+                        decoration: InputDecoration(
+                          labelText: 'Select Associated Pattern',
+                          filled: true,
+                          border: OutlineInputBorder(borderRadius: BorderRadius.circular(8)),
+                        ),
+                        items: [
+                          const DropdownMenuItem<String?>(
+                            value: null,
+                            child: Text('No Specific Pattern (Custom)'),
+                          ),
+                          ...allPatterns.map((p) {
+                            final descTag = (p.description != null && p.description!.isNotEmpty)
+                                ? ' (${p.description})'
+                                : '';
+                            return DropdownMenuItem<String?>(
+                              value: p.id,
+                              child: Text('${p.name}$descTag - "${p.bolText}"',
+                                  overflow: TextOverflow.ellipsis),
+                            );
+                          }),
+                        ],
+                        onChanged: (val) {
+                          setState(() {
+                            _selectedPatternId = val;
+                          });
+                        },
+                      ),
+                    ),
+                    if (_selectedPatternId != null) ...[
+                      const SizedBox(width: 8),
+                      IconButton(
+                        icon: const Icon(Icons.edit, color: AppTheme.pinkAccent),
+                        tooltip: 'Rename Pattern / Edit Description',
+                        onPressed: () {
+                          final selectedP = patternMap[_selectedPatternId];
+                          if (selectedP != null) {
+                            _renamePatternDialog(context, ref, selectedP);
+                          }
+                        },
+                      ),
+                    ],
+                  ],
+                );
               },
             ),
 

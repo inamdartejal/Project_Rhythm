@@ -11,6 +11,7 @@ class NotationGridView extends StatelessWidget {
   final Function(int index, GridBlockModel block)? onBlockTap;
   final Function(int index, GridBlockModel block)? onBlockLongPress;
   final bool isHorizontalScroll;
+  final int blocksPerLine;
 
   const NotationGridView({
     super.key,
@@ -21,6 +22,7 @@ class NotationGridView extends StatelessWidget {
     this.onBlockTap,
     this.onBlockLongPress,
     this.isHorizontalScroll = false,
+    this.blocksPerLine = 8,
   });
 
   PatternModel? _findPattern(String? patternId) {
@@ -69,27 +71,41 @@ class NotationGridView extends StatelessWidget {
       );
     }
 
-    return SingleChildScrollView(
-      physics: const BouncingScrollPhysics(),
-      padding: const EdgeInsets.all(12),
-      child: Wrap(
-        alignment: WrapAlignment.start,
-        crossAxisAlignment: WrapCrossAlignment.start,
-        spacing: 4,
-        runSpacing: 4,
-        children: List.generate(notationGrid.length, (index) {
-          final block = notationGrid[index];
-          final pattern = _findPattern(block.patternId);
-          return NotationGridBlock(
-            block: block,
-            pattern: pattern,
-            isActive: index == activeBlockIndex,
-            isSelected: index == selectedBlockIndex,
-            onTap: () => onBlockTap?.call(index, block),
-            onLongPress: () => onBlockLongPress?.call(index, block),
-          );
-        }),
-      ),
+    return LayoutBuilder(
+      builder: (context, constraints) {
+        final padding = 16.0;
+        final spacing = 6.0;
+        final availableWidth = constraints.maxWidth - (padding * 2);
+        final calculatedWidth =
+            (availableWidth - (spacing * (blocksPerLine - 1))) / blocksPerLine;
+        final blockWidth = calculatedWidth < 90 ? 110.0 : calculatedWidth;
+
+        return SingleChildScrollView(
+          physics: const BouncingScrollPhysics(),
+          padding: EdgeInsets.all(padding),
+          child: Wrap(
+            alignment: WrapAlignment.start,
+            crossAxisAlignment: WrapCrossAlignment.start,
+            spacing: spacing,
+            runSpacing: 10,
+            children: List.generate(notationGrid.length, (index) {
+              final block = notationGrid[index];
+              final pattern = _findPattern(block.patternId);
+              return SizedBox(
+                width: blockWidth,
+                child: NotationGridBlock(
+                  block: block,
+                  pattern: pattern,
+                  isActive: index == activeBlockIndex,
+                  isSelected: index == selectedBlockIndex,
+                  onTap: () => onBlockTap?.call(index, block),
+                  onLongPress: () => onBlockLongPress?.call(index, block),
+                ),
+              );
+            }),
+          ),
+        );
+      },
     );
   }
 }

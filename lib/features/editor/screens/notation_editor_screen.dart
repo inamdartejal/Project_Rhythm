@@ -6,6 +6,7 @@ import 'package:uuid/uuid.dart';
 
 import '../../../core/theme/app_theme.dart';
 import '../../songs/providers/song_providers.dart';
+import '../../songs/providers/global_patterns_provider.dart';
 import '../widgets/notation_grid_view.dart';
 import '../widgets/block_editor_modal.dart';
 import '../../../core/models/song_model.dart';
@@ -311,35 +312,68 @@ class _NotationEditorScreenState extends ConsumerState<NotationEditorScreen> {
   void _showPatternsDialog(SongModel song) {
     showDialog(
       context: context,
-      builder: (ctx) => StatefulBuilder(
-        builder: (ctx, setDialogState) {
-          final patterns = song.patterns;
+      builder: (ctx) => Consumer(
+        builder: (context, ref, _) {
+          final globalPatternsAsync = ref.watch(globalPatternsNotifierProvider);
+          final globalPatterns = globalPatternsAsync.value ?? [];
+
+          // Combine song patterns and global patterns, avoiding duplicates by id
+          final combinedMap = <String, PatternModel>{};
+          for (final p in globalPatterns) {
+            combinedMap[p.id] = p;
+          }
+          for (final p in song.patterns) {
+            combinedMap[p.id] = p;
+          }
+          final allPatterns = combinedMap.values.toList();
 
           return AlertDialog(
             backgroundColor: AppTheme.cardColor(context),
             title: Row(
               mainAxisAlignment: MainAxisAlignment.spaceBetween,
               children: [
-                Text('Manage Song Patterns', style: GoogleFonts.outfit(color: AppTheme.pinkAccent)),
+                Text('Rhythm Pattern Library', style: GoogleFonts.outfit(color: AppTheme.pinkAccent)),
                 IconButton(
                   icon: const Icon(Icons.add, color: AppTheme.pinkAccent),
+                  tooltip: 'Create New Pattern',
                   onPressed: () {
-                    _openPatternEditDialog(song, null, setDialogState);
+                    _openPatternEditDialog(song, null);
                   },
                 ),
               ],
             ),
             content: SizedBox(
               width: double.maxFinite,
-              child: patterns.isEmpty
+              child: allPatterns.isEmpty
                   ? const Text('No patterns defined yet. Click + to add one.')
                   : ListView.builder(
                       shrinkWrap: true,
-                      itemCount: patterns.length,
+                      itemCount: allPatterns.length,
                       itemBuilder: (context, idx) {
-                        final p = patterns[idx];
+                        final p = allPatterns[idx];
                         return ListTile(
-                          title: Text(p.name, style: GoogleFonts.outfit(fontWeight: FontWeight.bold)),
+                          title: Row(
+                            children: [
+                              Text(p.name, style: GoogleFonts.outfit(fontWeight: FontWeight.bold)),
+                              if (p.description != null && p.description!.isNotEmpty) ...[
+                                const SizedBox(width: 8),
+                                Container(
+                                  padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
+                                  decoration: BoxDecoration(
+                                    color: AppTheme.pinkAccent.withValues(alpha: 0.15),
+                                    borderRadius: BorderRadius.circular(4),
+                                  ),
+                                  child: Text(
+                                    p.description!,
+                                    style: GoogleFonts.notoSansDevanagari(
+                                      fontSize: 10,
+                                      color: AppTheme.pinkAccent,
+                                    ),
+                                  ),
+                                ),
+                              ],
+                            ],
+                          ),
                           subtitle: Text(
                             'Bol: "${p.bolText}"',
                             style: GoogleFonts.notoSansDevanagari(),
@@ -349,19 +383,23 @@ class _NotationEditorScreenState extends ConsumerState<NotationEditorScreen> {
                             children: [
                               IconButton(
                                 icon: const Icon(Icons.edit, size: 18, color: AppTheme.pinkAccent),
+                                tooltip: 'Rename / Edit Pattern & Description',
                                 onPressed: () {
-                                  _openPatternEditDialog(song, p, setDialogState);
+                                  _openPatternEditDialog(song, p);
                                 },
                               ),
                               IconButton(
                                 icon: const Icon(Icons.delete, size: 18, color: AppTheme.redStopColor),
+                                tooltip: 'Delete Pattern',
                                 onPressed: () {
                                   final updatedPatterns =
-                                      patterns.where((item) => item.id != p.id).toList();
+                                      song.patterns.where((item) => item.id != p.id).toList();
                                   ref
                                       .read(songsNotifierProvider.notifier)
                                       .updatePatterns(song.id, updatedPatterns);
-                                  setDialogState(() {});
+                                  ref
+                                      .read(globalPatternsNotifierProvider.notifier)
+                                      .deletePattern(p.id);
                                 },
                               ),
                             ],
@@ -382,16 +420,16 @@ class _NotationEditorScreenState extends ConsumerState<NotationEditorScreen> {
     );
   }
 
-  void _openPatternEditDialog(
-      SongModel song, PatternModel? pattern, StateSetter parentSetState) {
+  void _openPatternEditDialog(SongModel song, PatternModel? pattern) {
     final nameController = TextEditingController(text: pattern?.name ?? 'Pattern ${song.patterns.length + 1}');
     final bolController = TextEditingController(text: pattern?.bolText ?? 'धा धी धाधा तीं | ता तीं धाधा धीं');
+    final descController = TextEditingController(text: pattern?.description ?? '');
 
     showDialog(
       context: context,
       builder: (ctx) => AlertDialog(
         backgroundColor: AppTheme.cardColor(context),
-        title: Text(pattern == null ? 'Add Pattern' : 'Edit Pattern',
+        title: Text(pattern == null ? 'Create Reusable Pattern' : 'Rename / Edit Beat Pattern',
             style: GoogleFonts.outfit(color: AppTheme.pinkAccent)),
         content: Column(
           mainAxisSize: MainAxisSize.min,
@@ -400,6 +438,16 @@ class _NotationEditorScreenState extends ConsumerState<NotationEditorScreen> {
               controller: nameController,
               decoration: const InputDecoration(
                 labelText: 'Pattern Name (e.g. Pattern 01 / Laggie)',
+                hintText: 'e.g., Pattern 01 (धोलकी ठेका)',
+              ),
+            ),
+            const SizedBox(height: 12),
+            TextFormField(
+              controller: descController,
+              style: GoogleFonts.notoSansDevanagari(),
+              decoration: const InputDecoration(
+                labelText: 'Beat Description / Instrument Note',
+                hintText: 'e.g. धोलकी ठेका / मुख्य मुकडा व अंतरा ठेका',
               ),
             ),
             const SizedBox(height: 12),
@@ -424,18 +472,25 @@ class _NotationEditorScreenState extends ConsumerState<NotationEditorScreen> {
                 id: pattern?.id ?? const Uuid().v4(),
                 name: nameController.text.trim(),
                 bolText: bolController.text.trim(),
+                description: descController.text.trim().isEmpty ? null : descController.text.trim(),
               );
 
               final currentPatterns = List<PatternModel>.from(song.patterns);
               if (pattern != null) {
                 final idx = currentPatterns.indexWhere((p) => p.id == pattern.id);
-                if (idx >= 0) currentPatterns[idx] = newPattern;
+                if (idx >= 0) {
+                  currentPatterns[idx] = newPattern;
+                } else {
+                  currentPatterns.add(newPattern);
+                }
               } else {
                 currentPatterns.add(newPattern);
               }
 
+              // Update both song-specific patterns and global saved pattern library
               ref.read(songsNotifierProvider.notifier).updatePatterns(song.id, currentPatterns);
-              parentSetState(() {});
+              ref.read(globalPatternsNotifierProvider.notifier).savePattern(newPattern);
+
               Navigator.pop(ctx);
             },
             style: ElevatedButton.styleFrom(backgroundColor: AppTheme.pinkAccent),

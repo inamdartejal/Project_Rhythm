@@ -133,18 +133,25 @@ class NotationGridBlock extends StatelessWidget {
   Widget _buildTopSlot(BuildContext context, Color badgeColor) {
     if (block.sectionMarker != null && block.sectionMarker!.isNotEmpty) {
       return Container(
-        padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
+        padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 3),
         decoration: BoxDecoration(
-          color: badgeColor.withValues(alpha: 0.2),
-          borderRadius: BorderRadius.circular(4),
-          border: Border.all(color: badgeColor, width: 1),
+          color: badgeColor,
+          borderRadius: BorderRadius.circular(6),
+          boxShadow: [
+            BoxShadow(
+              color: badgeColor.withValues(alpha: 0.4),
+              blurRadius: 6,
+              offset: const Offset(0, 2),
+            ),
+          ],
         ),
         child: Text(
           block.sectionMarker!,
-          style: TextStyle(
-            color: badgeColor,
-            fontWeight: FontWeight.w800,
-            fontSize: 11,
+          style: GoogleFonts.outfit(
+            color: Colors.white,
+            fontWeight: FontWeight.w900,
+            fontSize: 16,
+            letterSpacing: 0.5,
           ),
           overflow: TextOverflow.ellipsis,
         ),
@@ -188,7 +195,7 @@ class NotationGridBlock extends StatelessWidget {
       );
     }
 
-    return const SizedBox(height: 14);
+    return const SizedBox(height: 20);
   }
 
   Widget _buildCenterSlot(BuildContext context) {
@@ -280,6 +287,7 @@ class NotationGridBlock extends StatelessWidget {
     }
 
     if (pattern != null) {
+      final desc = pattern!.description;
       return Container(
         padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
         decoration: BoxDecoration(
@@ -288,15 +296,31 @@ class NotationGridBlock extends StatelessWidget {
               : Colors.black12,
           borderRadius: BorderRadius.circular(4),
         ),
-        child: Text(
-          pattern!.name,
-          style: GoogleFonts.notoSansDevanagari(
-            fontSize: 10,
-            fontWeight: FontWeight.w500,
-          ),
-          maxLines: 1,
-          overflow: TextOverflow.ellipsis,
-          textAlign: TextAlign.center,
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Text(
+              pattern!.name,
+              style: GoogleFonts.notoSansDevanagari(
+                fontSize: 10,
+                fontWeight: FontWeight.bold,
+              ),
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+              textAlign: TextAlign.center,
+            ),
+            if (desc != null && desc.isNotEmpty)
+              Text(
+                desc,
+                style: GoogleFonts.notoSansDevanagari(
+                  fontSize: 8.5,
+                  color: Colors.grey,
+                ),
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                textAlign: TextAlign.center,
+              ),
+          ],
         ),
       );
     }
