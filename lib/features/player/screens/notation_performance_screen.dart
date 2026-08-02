@@ -15,6 +15,8 @@ import '../../editor/widgets/notation_grid_view.dart';
 import '../../../core/models/song_model.dart';
 import '../../../core/models/pattern_model.dart';
 
+import '../widgets/compact_audio_player_bar.dart';
+
 class NotationPerformanceScreen extends ConsumerStatefulWidget {
   final String songId;
 
@@ -84,6 +86,9 @@ class _NotationPerformanceScreenState
           ],
         ),
         actions: [
+          // COMPACT AUDIO PLAYER BAR
+          const CompactAudioPlayerBar(),
+
           // EXPORT PDF BUTTON
           Container(
             margin: const EdgeInsets.symmetric(vertical: 8),

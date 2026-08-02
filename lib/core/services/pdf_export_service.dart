@@ -28,15 +28,15 @@ class PdfExportService {
       pdf.addPage(
         pw.MultiPage(
           pageFormat: PdfPageFormat.a4.landscape,
-          margin: const pw.EdgeInsets.all(20),
+          margin: const pw.EdgeInsets.symmetric(horizontal: 16, vertical: 12),
           build: (pw.Context context) {
             return [
-              // HEADER BLOCK
+              // HEADER BLOCK (Shrunk & Compact)
               pw.Container(
-                padding: const pw.EdgeInsets.all(12),
+                padding: const pw.EdgeInsets.symmetric(horizontal: 10, vertical: 5),
                 decoration: pw.BoxDecoration(
-                  border: pw.Border.all(color: PdfColors.amber, width: 2),
-                  borderRadius: const pw.BorderRadius.all(pw.Radius.circular(8)),
+                  border: pw.Border.all(color: PdfColors.amber, width: 1.5),
+                  borderRadius: const pw.BorderRadius.all(pw.Radius.circular(6)),
                   color: PdfColors.grey900,
                 ),
                 child: pw.Row(
@@ -49,17 +49,17 @@ class PdfExportService {
                           song.title,
                           style: pw.TextStyle(
                             font: fontBoldData,
-                            fontSize: 22,
+                            fontSize: 16,
                             color: PdfColors.amber,
                           ),
                         ),
                         if (song.notes != null && song.notes!.isNotEmpty) ...[
-                          pw.SizedBox(height: 4),
+                          pw.SizedBox(height: 2),
                           pw.Text(
                             song.notes!,
                             style: pw.TextStyle(
                               font: fontData,
-                              fontSize: 11,
+                              fontSize: 9.5,
                               color: PdfColors.grey300,
                             ),
                           ),
@@ -73,16 +73,16 @@ class PdfExportService {
                           'INSTRUMENT: ${instrument?.name.toUpperCase() ?? "PERCUSSION"}',
                           style: pw.TextStyle(
                             font: fontBoldData,
-                            fontSize: 12,
+                            fontSize: 10,
                             color: PdfColors.white,
                           ),
                         ),
-                        pw.SizedBox(height: 4),
+                        pw.SizedBox(height: 2),
                         pw.Text(
                           'SCALE: ${song.scale}  |  TEMPO: ${song.tempoBpm} BPM',
                           style: pw.TextStyle(
                             font: fontBoldData,
-                            fontSize: 13,
+                            fontSize: 10.5,
                             color: PdfColors.amberAccent,
                           ),
                         ),
@@ -92,42 +92,42 @@ class PdfExportService {
                 ),
               ),
 
-              pw.SizedBox(height: 14),
+              pw.SizedBox(height: 6),
 
-              // PATTERN REFERENCE TABLE
+              // PATTERN REFERENCE TABLE (Compressed Padding & Space)
               if (song.patterns.isNotEmpty) ...[
                 pw.Text(
                   'PATTERN REFERENCE TABLE (बोल संकलन)',
                   style: pw.TextStyle(
                     font: fontBoldData,
-                    fontSize: 12,
+                    fontSize: 10,
                     color: PdfColors.amber,
                   ),
                 ),
-                pw.SizedBox(height: 6),
+                pw.SizedBox(height: 3),
                 pw.Table(
                   border: pw.TableBorder.all(color: PdfColors.grey700),
                   children: song.patterns.map((p) {
                     return pw.TableRow(
                       children: [
                         pw.Padding(
-                          padding: const pw.EdgeInsets.all(6),
+                          padding: const pw.EdgeInsets.symmetric(horizontal: 4, vertical: 2),
                           child: pw.Text(
                             p.name,
                             style: pw.TextStyle(
                               font: fontBoldData,
-                              fontSize: 10,
+                              fontSize: 8.5,
                               color: PdfColors.amberAccent,
                             ),
                           ),
                         ),
                         pw.Padding(
-                          padding: const pw.EdgeInsets.all(6),
+                          padding: const pw.EdgeInsets.symmetric(horizontal: 4, vertical: 2),
                           child: pw.Text(
                             'Bol: "${p.bolText}"',
                             style: pw.TextStyle(
                               font: fontData,
-                              fontSize: 11,
+                              fontSize: 9,
                               color: PdfColors.black,
                             ),
                           ),
@@ -136,7 +136,7 @@ class PdfExportService {
                     );
                   }).toList(),
                 ),
-                pw.SizedBox(height: 16),
+                pw.SizedBox(height: 6),
               ],
 
               // NOTATION GRID TITLE
@@ -144,16 +144,16 @@ class PdfExportService {
                 'MEASURE RHYTHM SHEET GRID (||)',
                 style: pw.TextStyle(
                   font: fontBoldData,
-                  fontSize: 12,
+                  fontSize: 10,
                   color: PdfColors.amber,
                 ),
               ),
-              pw.SizedBox(height: 8),
+              pw.SizedBox(height: 4),
 
-              // NOTATION GRID BLOCKS
+              // NOTATION GRID BLOCKS (8x4 Grid: 95x86 Layout)
               pw.Wrap(
-                spacing: 8,
-                runSpacing: 8,
+                spacing: 4,
+                runSpacing: 4,
                 children: song.notationGrid.map((block) {
                   final PatternModel? matchedPattern = song.patterns.isEmpty
                       ? null
@@ -163,25 +163,25 @@ class PdfExportService {
                         );
 
                   return pw.Container(
-                    width: 140,
-                    height: 100,
-                    padding: const pw.EdgeInsets.symmetric(horizontal: 4, vertical: 4),
+                    width: 95,
+                    height: 86,
+                    padding: const pw.EdgeInsets.symmetric(horizontal: 2, vertical: 2),
                     decoration: pw.BoxDecoration(
-                      border: pw.Border.all(color: PdfColors.grey800, width: 1.5),
-                      borderRadius: const pw.BorderRadius.all(pw.Radius.circular(6)),
-                      color: PdfColors.grey100,
+                      border: pw.Border.all(color: PdfColors.grey900, width: 1.2),
+                      borderRadius: const pw.BorderRadius.all(pw.Radius.circular(5)),
+                      color: PdfColors.white,
                     ),
                     child: pw.Row(
                       children: [
                         // Left Double Bar ||
                         pw.Container(
-                          width: 4,
-                          margin: const pw.EdgeInsets.only(right: 4),
+                          width: 3,
+                          margin: const pw.EdgeInsets.only(right: 2),
                           child: pw.Row(
                             children: [
-                              pw.Container(width: 1.5, color: PdfColors.black),
+                              pw.Container(width: 1, color: PdfColors.black),
                               pw.SizedBox(width: 1),
-                              pw.Container(width: 1.5, color: PdfColors.black),
+                              pw.Container(width: 1, color: PdfColors.black),
                             ],
                           ),
                         ),
@@ -193,7 +193,7 @@ class PdfExportService {
                             crossAxisAlignment: pw.CrossAxisAlignment.center,
                             children: [
                               // TOP: Section Badge / Pickup
-                              if (block.sectionMarker != null)
+                              if (block.sectionMarker != null && block.sectionMarker!.isNotEmpty)
                                 pw.Container(
                                   padding: const pw.EdgeInsets.symmetric(
                                       horizontal: 4, vertical: 1),
@@ -206,7 +206,7 @@ class PdfExportService {
                                     block.sectionMarker!,
                                     style: pw.TextStyle(
                                       font: fontBoldData,
-                                      fontSize: 9,
+                                      fontSize: 8.5,
                                       color: PdfColors.black,
                                     ),
                                   ),
@@ -215,14 +215,14 @@ class PdfExportService {
                                 pw.Text(
                                   block.pickupText!,
                                   style: pw.TextStyle(
-                                    font: fontData,
-                                    fontSize: 8,
+                                    font: fontBoldData,
+                                    fontSize: 7.5,
                                     color: PdfColors.orange900,
                                   ),
                                   maxLines: 1,
                                 )
                               else
-                                pw.SizedBox(height: 10),
+                                pw.SizedBox(height: 8),
 
                               // CENTER: Beat Count or % Repeat Symbol
                               if (block.isRepeatPrevious)
@@ -230,7 +230,7 @@ class PdfExportService {
                                   '%',
                                   style: pw.TextStyle(
                                     font: fontBoldData,
-                                    fontSize: 26,
+                                    fontSize: 22,
                                     color: PdfColors.amber900,
                                   ),
                                 )
@@ -244,7 +244,7 @@ class PdfExportService {
                                           : '08',
                                       style: pw.TextStyle(
                                         font: fontBoldData,
-                                        fontSize: 26,
+                                        fontSize: 20,
                                         color: PdfColors.black,
                                       ),
                                     ),
@@ -252,8 +252,8 @@ class PdfExportService {
                                       'BEATS',
                                       style: pw.TextStyle(
                                         font: fontBoldData,
-                                        fontSize: 7,
-                                        color: PdfColors.grey700,
+                                        fontSize: 6.5,
+                                        color: PdfColors.grey800,
                                       ),
                                     ),
                                   ],
@@ -265,7 +265,7 @@ class PdfExportService {
                                   'STOP',
                                   style: pw.TextStyle(
                                     font: fontBoldData,
-                                    fontSize: 9,
+                                    fontSize: 8.5,
                                     color: PdfColors.red900,
                                   ),
                                 )
@@ -273,27 +273,27 @@ class PdfExportService {
                                 pw.Text(
                                   matchedPattern.name,
                                   style: pw.TextStyle(
-                                    font: fontData,
-                                    fontSize: 8,
-                                    color: PdfColors.grey800,
+                                    font: fontBoldData,
+                                    fontSize: 7.5,
+                                    color: PdfColors.grey900,
                                   ),
                                   maxLines: 1,
                                 )
                               else
-                                pw.SizedBox(height: 10),
+                                pw.SizedBox(height: 6),
                             ],
                           ),
                         ),
 
                         // Right Double Bar ||
                         pw.Container(
-                          width: 4,
-                          margin: const pw.EdgeInsets.only(left: 4),
+                          width: 3,
+                          margin: const pw.EdgeInsets.only(left: 2),
                           child: pw.Row(
                             children: [
-                              pw.Container(width: 1.5, color: PdfColors.black),
+                              pw.Container(width: 1, color: PdfColors.black),
                               pw.SizedBox(width: 1),
-                              pw.Container(width: 1.5, color: PdfColors.black),
+                              pw.Container(width: 1, color: PdfColors.black),
                             ],
                           ),
                         ),

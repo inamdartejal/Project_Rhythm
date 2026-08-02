@@ -10,6 +10,7 @@ import '../../../core/localization/language_provider.dart';
 import '../../auth/providers/auth_provider.dart';
 import '../../songs/providers/song_providers.dart';
 import '../providers/notation_history_provider.dart';
+import '../dialogs/audio_library_modal.dart';
 
 class DashboardScreen extends ConsumerWidget {
   const DashboardScreen({super.key});
@@ -228,7 +229,6 @@ class DashboardScreen extends ConsumerWidget {
                           : AppTheme.textSecondaryLight,
                     ),
                   ),
-                  const SizedBox(height: 12),
                   Row(
                     children: [
                       Expanded(
@@ -250,6 +250,18 @@ class DashboardScreen extends ConsumerWidget {
                             colors: [AppTheme.orangeAccent, AppTheme.deepOrange],
                           ),
                           onTap: () => context.push('/instruments'),
+                        ),
+                      ),
+                      const SizedBox(width: 12),
+                      Expanded(
+                        child: _buildActionCard(
+                          context,
+                          icon: Icons.audio_file,
+                          label: 'Audio Library',
+                          gradient: const LinearGradient(
+                            colors: [Color(0xFF10B981), Color(0xFF059669)],
+                          ),
+                          onTap: () => AudioLibraryModal.show(context),
                         ),
                       ),
                       const SizedBox(width: 12),

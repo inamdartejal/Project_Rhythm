@@ -12,6 +12,7 @@ import '../widgets/block_editor_modal.dart';
 import '../../../core/models/song_model.dart';
 import '../../../core/models/grid_block_model.dart';
 import '../../../core/models/pattern_model.dart';
+import '../../player/widgets/compact_audio_player_bar.dart';
 
 class NotationEditorScreen extends ConsumerStatefulWidget {
   final String songId;
@@ -59,6 +60,9 @@ class _NotationEditorScreenState extends ConsumerState<NotationEditorScreen> {
           ],
         ),
         actions: [
+          // COMPACT AUDIO PLAYER BAR
+          const CompactAudioPlayerBar(),
+
           ElevatedButton.icon(
             onPressed: () {
               context.push('/song/${song.id}/view');
