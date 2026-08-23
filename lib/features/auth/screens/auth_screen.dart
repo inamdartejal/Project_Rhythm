@@ -30,6 +30,8 @@ class _AuthScreenState extends ConsumerState<AuthScreen>
   @override
   void initState() {
     super.initState();
+    _passwordController.addListener(_onFieldChanged);
+    _emailController.addListener(_onFieldChanged);
     _animController = AnimationController(
       vsync: this,
       duration: const Duration(milliseconds: 400),
@@ -41,8 +43,14 @@ class _AuthScreenState extends ConsumerState<AuthScreen>
     _animController.forward();
   }
 
+  void _onFieldChanged() {
+    setState(() {});
+  }
+
   @override
   void dispose() {
+    _passwordController.removeListener(_onFieldChanged);
+    _emailController.removeListener(_onFieldChanged);
     _nameController.dispose();
     _emailController.dispose();
     _passwordController.dispose();
@@ -63,9 +71,30 @@ class _AuthScreenState extends ConsumerState<AuthScreen>
     });
   }
 
+  bool _isValidEmail(String email) {
+    final emailRegex = RegExp(r'^[\w-\.]+@([\w-]+\.)+[\w-]{2,}$');
+    return emailRegex.hasMatch(email);
+  }
+
+  String? _validatePassword(String password) {
+    if (password.length < 6) {
+      return 'Password must be at least 6 characters long';
+    }
+    if (!RegExp(r'[A-Z]').hasMatch(password)) {
+      return 'Password must contain at least one uppercase letter (A-Z)';
+    }
+    if (!RegExp(r'[a-z]').hasMatch(password)) {
+      return 'Password must contain at least one lowercase letter (a-z)';
+    }
+    if (!RegExp(r'[^a-zA-Z0-9]').hasMatch(password)) {
+      return 'Password must contain at least one special character (!@#\$%...)';
+    }
+    return null;
+  }
+
   void _submit() async {
     final email = _emailController.text.trim();
-    final password = _passwordController.text.trim();
+    final password = _passwordController.text;
     final name = _nameController.text.trim();
 
     setState(() => _errorMessage = null);
@@ -75,16 +104,23 @@ class _AuthScreenState extends ConsumerState<AuthScreen>
       return;
     }
 
+    if (!_isValidEmail(email)) {
+      setState(() => _errorMessage = 'Please enter a valid email address (e.g. user@example.com)');
+      return;
+    }
+
+    final passwordError = _validatePassword(password);
+    if (passwordError != null) {
+      setState(() => _errorMessage = passwordError);
+      return;
+    }
+
     if (_isSignUpMode) {
       if (name.isEmpty) {
         setState(() => _errorMessage = 'Please enter your name');
         return;
       }
-      if (password.length < 6) {
-        setState(() => _errorMessage = 'Password must be at least 6 characters');
-        return;
-      }
-      if (password != _confirmPasswordController.text.trim()) {
+      if (password != _confirmPasswordController.text) {
         setState(() => _errorMessage = 'Passwords do not match');
         return;
       }
@@ -103,8 +139,12 @@ class _AuthScreenState extends ConsumerState<AuthScreen>
       }
     } catch (e) {
       if (mounted) {
+        String msg = e.toString();
+        if (msg.startsWith('Exception: ')) {
+          msg = msg.substring(11);
+        }
         setState(() {
-          _errorMessage = e.toString();
+          _errorMessage = msg;
           _isLoading = false;
         });
       }
@@ -216,18 +256,40 @@ class _AuthScreenState extends ConsumerState<AuthScreen>
                           border: Border.all(
                               color: AppTheme.redStopColor.withValues(alpha: 0.3)),
                         ),
-                        child: Row(
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
-                            const Icon(Icons.error_outline,
-                                color: AppTheme.redStopColor, size: 18),
-                            const SizedBox(width: 8),
-                            Expanded(
-                              child: Text(
-                                _errorMessage!,
-                                style: const TextStyle(
-                                    color: AppTheme.redStopColor, fontSize: 13),
-                              ),
+                            Row(
+                              children: [
+                                const Icon(Icons.error_outline,
+                                    color: AppTheme.redStopColor, size: 18),
+                                const SizedBox(width: 8),
+                                Expanded(
+                                  child: Text(
+                                    _errorMessage!,
+                                    style: const TextStyle(
+                                        color: AppTheme.redStopColor, fontSize: 13),
+                                  ),
+                                ),
+                              ],
                             ),
+                            if (_errorMessage!.contains('sign up first') || _errorMessage!.contains('sign in instead')) ...[
+                              const SizedBox(height: 8),
+                              GestureDetector(
+                                onTap: _toggleMode,
+                                child: Text(
+                                  _errorMessage!.contains('sign up first')
+                                      ? 'Click here to Sign Up →'
+                                      : 'Click here to Sign In →',
+                                  style: TextStyle(
+                                    fontSize: 12,
+                                    fontWeight: FontWeight.bold,
+                                    color: isDark ? AppTheme.pinkAccent : AppTheme.deepPink,
+                                    decoration: TextDecoration.underline,
+                                  ),
+                                ),
+                              ),
+                            ],
                           ],
                         ),
                       ),
@@ -274,6 +336,7 @@ class _AuthScreenState extends ConsumerState<AuthScreen>
                             setState(() => _obscurePassword = !_obscurePassword),
                       ),
                     ),
+                    _buildPasswordRequirements(isDark),
 
                     // Confirm Password (Sign Up only)
                     if (_isSignUpMode) ...[
@@ -446,6 +509,55 @@ class _AuthScreenState extends ConsumerState<AuthScreen>
             width: 1.5,
           ),
         ),
+      ),
+    );
+  }
+
+  Widget _buildPasswordRequirements(bool isDark) {
+    final pwd = _passwordController.text;
+
+    final hasMinLength = pwd.length >= 6;
+    final hasUpper = RegExp(r'[A-Z]').hasMatch(pwd);
+    final hasLower = RegExp(r'[a-z]').hasMatch(pwd);
+    final hasSpecial = RegExp(r'[^a-zA-Z0-9]').hasMatch(pwd);
+
+    Widget buildItem(String text, bool isMet) {
+      final activeColor = isDark ? const Color(0xFF4CAF50) : const Color(0xFF2E7D32);
+      final inactiveColor = isDark
+          ? AppTheme.textSecondaryDark.withValues(alpha: 0.6)
+          : AppTheme.textSecondaryLight.withValues(alpha: 0.6);
+      return Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Icon(
+            isMet ? Icons.check_circle : Icons.circle_outlined,
+            size: 13,
+            color: isMet ? activeColor : inactiveColor,
+          ),
+          const SizedBox(width: 4),
+          Text(
+            text,
+            style: TextStyle(
+              fontSize: 11,
+              color: isMet ? activeColor : inactiveColor,
+              fontWeight: isMet ? FontWeight.w600 : FontWeight.normal,
+            ),
+          ),
+        ],
+      );
+    }
+
+    return Padding(
+      padding: const EdgeInsets.only(top: 8, bottom: 4),
+      child: Wrap(
+        spacing: 12,
+        runSpacing: 6,
+        children: [
+          buildItem('6+ letters', hasMinLength),
+          buildItem('1 Uppercase', hasUpper),
+          buildItem('1 Lowercase', hasLower),
+          buildItem('1 Special char', hasSpecial),
+        ],
       ),
     );
   }

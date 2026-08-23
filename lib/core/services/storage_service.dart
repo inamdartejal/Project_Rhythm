@@ -12,6 +12,44 @@ class StorageService {
   static const String _instrumentsKey = 'rhythm_sheet_instruments_v1';
   static const String _patternsKey = 'rhythm_sheet_global_patterns_v1';
   static const String _audioLibraryKey = 'rhythm_sheet_audio_library_v1';
+  static const String _usersKey = 'rhythm_sheet_registered_users_v1';
+
+  static Future<Map<String, Map<String, dynamic>>> getRegisteredUsers() async {
+    final prefs = await SharedPreferences.getInstance();
+    final String? data = prefs.getString(_usersKey);
+    if (data == null || data.isEmpty) {
+      return {};
+    }
+    try {
+      final Map<String, dynamic> jsonMap = jsonDecode(data);
+      return jsonMap.map((key, value) => MapEntry(key, Map<String, dynamic>.from(value as Map)));
+    } catch (_) {
+      return {};
+    }
+  }
+
+  static Future<void> saveRegisteredUser({
+    required String name,
+    required String email,
+    required String password,
+    required String uid,
+  }) async {
+    final prefs = await SharedPreferences.getInstance();
+    final users = await getRegisteredUsers();
+    users[email.trim().toLowerCase()] = {
+      'uid': uid,
+      'name': name,
+      'email': email.trim(),
+      'password': password,
+      'createdAt': DateTime.now().toIso8601String(),
+    };
+    await prefs.setString(_usersKey, jsonEncode(users));
+  }
+
+  static Future<Map<String, dynamic>?> getRegisteredUserByEmail(String email) async {
+    final users = await getRegisteredUsers();
+    return users[email.trim().toLowerCase()];
+  }
 
   static final List<AudioTrackModel> _defaultAudioTracks = [
     AudioTrackModel(
