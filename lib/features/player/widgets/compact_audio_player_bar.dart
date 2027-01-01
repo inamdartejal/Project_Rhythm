@@ -109,7 +109,6 @@ class _CompactAudioPlayerBarState extends ConsumerState<CompactAudioPlayerBar> {
   @override
   Widget build(BuildContext context) {
     final audioTracksAsync = ref.watch(audioLibraryNotifierProvider);
-    final isDark = Theme.of(context).brightness == Brightness.dark;
 
     return audioTracksAsync.when(
       data: (tracks) {
@@ -122,15 +121,16 @@ class _CompactAudioPlayerBarState extends ConsumerState<CompactAudioPlayerBar> {
           _loadTrack(tracks.first);
         }
 
-        return Container(
+        return AnimatedContainer(
+          duration: const Duration(milliseconds: 250),
           height: 36,
           margin: const EdgeInsets.only(right: 8),
           padding: const EdgeInsets.symmetric(horizontal: 8),
           decoration: BoxDecoration(
-            color: isDark ? Colors.black.withValues(alpha: 0.4) : Colors.white,
-            borderRadius: BorderRadius.circular(8),
+            color: AppTheme.playerBg(context),
+            borderRadius: BorderRadius.circular(16),
             border: Border.all(
-              color: AppTheme.pinkAccent.withValues(alpha: 0.5),
+              color: AppTheme.cardBorderColor(context),
               width: 1,
             ),
           ),
@@ -141,12 +141,12 @@ class _CompactAudioPlayerBarState extends ConsumerState<CompactAudioPlayerBar> {
               DropdownButtonHideUnderline(
                 child: DropdownButton<String>(
                   value: _selectedTrackId,
-                  icon: const Icon(Icons.arrow_drop_down, color: AppTheme.pinkAccent, size: 18),
-                  dropdownColor: AppTheme.cardColor(context),
-                  style: GoogleFonts.outfit(
+                  icon: Icon(Icons.arrow_drop_down, color: AppTheme.playerAccent(context), size: 18),
+                  dropdownColor: AppTheme.playerBg(context),
+                  style: GoogleFonts.plusJakartaSans(
                     fontSize: 11,
                     fontWeight: FontWeight.bold,
-                    color: isDark ? Colors.white : Colors.black87,
+                    color: AppTheme.playerTextColor(context),
                   ),
                   onChanged: (String? newId) {
                     if (newId != null) {
@@ -162,9 +162,10 @@ class _CompactAudioPlayerBarState extends ConsumerState<CompactAudioPlayerBar> {
                         child: Text(
                           track.title,
                           overflow: TextOverflow.ellipsis,
-                          style: GoogleFonts.outfit(
+                          style: GoogleFonts.plusJakartaSans(
                             fontSize: 11,
                             fontWeight: FontWeight.w600,
+                            color: AppTheme.playerTextColor(context),
                           ),
                         ),
                       ),
@@ -179,16 +180,17 @@ class _CompactAudioPlayerBarState extends ConsumerState<CompactAudioPlayerBar> {
               InkWell(
                 onTap: _togglePlayPause,
                 borderRadius: BorderRadius.circular(12),
-                child: Container(
+                child: AnimatedContainer(
+                  duration: const Duration(milliseconds: 250),
                   padding: const EdgeInsets.all(4),
-                  decoration: const BoxDecoration(
-                    color: AppTheme.pinkAccent,
+                  decoration: BoxDecoration(
+                    color: AppTheme.playerAccent(context),
                     shape: BoxShape.circle,
                   ),
                   child: Icon(
                     _isPlaying ? Icons.pause : Icons.play_arrow,
                     size: 14,
-                    color: Colors.black,
+                    color: Colors.white,
                   ),
                 ),
               ),
@@ -219,9 +221,9 @@ class _CompactAudioPlayerBarState extends ConsumerState<CompactAudioPlayerBar> {
                     trackHeight: 3,
                     thumbShape: const RoundSliderThumbShape(enabledThumbRadius: 5),
                     overlayShape: const RoundSliderOverlayShape(overlayRadius: 10),
-                    activeTrackColor: AppTheme.pinkAccent,
-                    inactiveTrackColor: Colors.grey.withValues(alpha: 0.3),
-                    thumbColor: AppTheme.pinkAccent,
+                    activeTrackColor: AppTheme.playerAccent(context),
+                    inactiveTrackColor: AppTheme.cardBorderColor(context),
+                    thumbColor: AppTheme.playerAccent(context),
                   ),
                   child: Slider(
                     value: _duration.inMilliseconds > 0
@@ -244,10 +246,10 @@ class _CompactAudioPlayerBarState extends ConsumerState<CompactAudioPlayerBar> {
               // Time Display (01:12 / 03:45)
               Text(
                 '${_formatDuration(_position)} / ${_formatDuration(_duration)}',
-                style: GoogleFonts.outfit(
+                style: GoogleFonts.plusJakartaSans(
                   fontSize: 10,
                   fontWeight: FontWeight.bold,
-                  color: AppTheme.accentColor(context),
+                  color: AppTheme.playerAccent(context),
                 ),
               ),
             ],

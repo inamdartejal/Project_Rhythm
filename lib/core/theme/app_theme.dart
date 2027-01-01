@@ -1,209 +1,374 @@
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 
+/// "Megh Malhar" — Premium Indian Classical Music Streaming Theme
+/// Midnight Blue Visual Identity
+/// Emotional feeling: "Listening to Indian classical music under a quiet monsoon night sky."
 class AppTheme {
-  // ── New Pink / Orange Palette ──
+  // ── Night Theme Tokens (Midnight Blue Identity) ──
+  static const Color nightBgMain = Color(0xFF08101A);       // Midnight Background
+  static const Color nightSurfaceNavy = Color(0xFF0F172A);   // Deep Navy
+  static const Color nightSurfacePrimary = Color(0xFF122440);// Dark Blue Surface
+  static const Color nightSurfaceRoyal = Color(0xFF1E3A8A);  // Royal Blue
+  static const Color nightPrimaryAccent = Color(0xFF2563EB); // Primary Blue (CTA)
+  static const Color nightElectricBlue = Color(0xFF388BFF);  // Electric Blue (Active controls/play)
+  static const Color nightSoftSky = Color(0xFF93C5FD);       // Soft Sky Blue
+  static const Color nightTextPrimary = Color(0xFFF5F7FA);   // Primary Text
+  static const Color nightTextSecondary = Color(0xFFA8B4C5); // Secondary Text
+  static const Color nightBorder = Color(0xFF263A52);        // Subtle Navy Border
+  static const Color nightPlayerBg = Color(0xFF0F172A);      // Mini Player Dark Surface
+  static const Color nightPlayerAccent = Color(0xFF388BFF);  // Electric Blue Scrubber & Toggle
 
-  // Primary Accents
-  static const Color pinkAccent = Color(0xFFE91E63);
-  static const Color deepPink = Color(0xFFC2185B);
-  static const Color orangeAccent = Color(0xFFFF7043);
-  static const Color deepOrange = Color(0xFFE64A19);
-  static const Color goldAccent = Color(0xFFFFB74D);
-  static const Color amberAccent = Color(0xFFFFC107);
+  // ── Day Theme Tokens (Ivory & Sapphire) ──
+  static const Color dayBgMain = Color(0xFFF5F7FA);          // Light Background
+  static const Color daySurfacePrimary = Color(0xFFFFFFFF);   // White Surface
+  static const Color daySurfaceSecondary = Color(0xFFEAF1F8); // Soft Blue-Gray Surface
+  static const Color dayPrimaryAccent = Color(0xFF1D4ED8);    // Deep Sapphire Blue
+  static const Color daySecondaryAccent = Color(0xFF2563EB);  // Primary Blue
+  static const Color dayElectricBlue = Color(0xFF388BFF);     // Electric Blue
+  static const Color dayTextPrimary = Color(0xFF172033);      // Dark Navy Text
+  static const Color dayTextSecondary = Color(0xFF526174);    // Muted Slate Text
+  static const Color dayBorder = Color(0xFFCBD5E1);           // Light Border
+  static const Color dayPlayerBg = Color(0xFFFFFFFF);         // Light Mini Player Surface
+  static const Color dayPlayerAccent = Color(0xFF388BFF);     // Electric Blue Accent
 
-  // Functional Colors
-  static const Color tealAccent = Color(0xFF10B981);
-  static const Color redStopColor = Color(0xFFEF4444);
-  static const Color purpleSectionColor = Color(0xFF8B5CF6);
+  // ── Functional Status Tokens ──
+  static const Color statusSuccess = Color(0xFF10B981);
+  static const Color statusError = Color(0xFFEF4444);
 
-  // Dark Theme Palette
-  static const Color darkBackgroundColor = Color(0xFF1A1A2E);
-  static const Color darkCardColor = Color(0xFF262640);
-  static const Color darkCardBorderColor = Color(0xFF3D3D5C);
+  // ── Backwards Compatibility Aliases ──
+  static const Color pinkAccent = nightElectricBlue;
+  static const Color deepPink = nightPrimaryAccent;
+  static const Color orangeAccent = nightSoftSky;
+  static const Color deepOrange = nightPrimaryAccent;
+  static const Color goldAccent = nightSoftSky;
+  static const Color amberAccent = nightSoftSky;
+  static const Color tealAccent = nightElectricBlue;
+  static const Color redStopColor = statusError;
+  static const Color purpleSectionColor = nightPrimaryAccent;
 
-  // Light Theme Palette
-  static const Color lightBackgroundColor = Color(0xFFFFF5F5);
-  static const Color lightCardColor = Color(0xFFFFFFFF);
-  static const Color lightCardBorderColor = Color(0xFFFFCDD2);
+  static const Color darkBackgroundColor = nightBgMain;
+  static const Color darkCardColor = nightSurfacePrimary;
+  static const Color darkCardBorderColor = nightBorder;
 
-  // Text Colors
-  static const Color textPrimaryDark = Color(0xFFF9FAFB);
-  static const Color textSecondaryDark = Color(0xFFB0A8C0);
-  static const Color textPrimaryLight = Color(0xFF1A1A2E);
-  static const Color textSecondaryLight = Color(0xFF6B5B7B);
+  static const Color lightBackgroundColor = dayBgMain;
+  static const Color lightCardColor = daySurfacePrimary;
+  static const Color lightCardBorderColor = dayBorder;
 
-  // Gradients
+  static const Color textPrimaryDark = nightTextPrimary;
+  static const Color textSecondaryDark = nightTextSecondary;
+  static const Color textPrimaryLight = dayTextPrimary;
+  static const Color textSecondaryLight = dayTextSecondary;
+
+  // ── Monsoon & Night Sky Gradients ──
+  static const LinearGradient nightGradient = LinearGradient(
+    colors: [Color(0xFF0F172A), Color(0xFF08101A)],
+    begin: Alignment.topCenter,
+    end: Alignment.bottomCenter,
+  );
+
+  static const LinearGradient dayGradient = LinearGradient(
+    colors: [Color(0xFFFFFFFF), Color(0xFFEAF1F8)],
+    begin: Alignment.topCenter,
+    end: Alignment.bottomCenter,
+  );
+
   static const LinearGradient primaryGradient = LinearGradient(
-    colors: [pinkAccent, orangeAccent],
+    colors: [Color(0xFF2563EB), Color(0xFF388BFF)],
     begin: Alignment.topLeft,
     end: Alignment.bottomRight,
   );
 
   static const LinearGradient darkHeroGradient = LinearGradient(
-    colors: [Color(0xFF2D1B4E), Color(0xFF4A1942), Color(0xFF6B2D3E)],
+    colors: [Color(0xFF122440), Color(0xFF0F172A), Color(0xFF08101A)],
     begin: Alignment.topLeft,
     end: Alignment.bottomRight,
   );
 
   static const LinearGradient lightHeroGradient = LinearGradient(
-    colors: [Color(0xFFFFE0E6), Color(0xFFFFCCBC)],
+    colors: [Color(0xFFEAF1F8), Color(0xFFFFFFFF)],
     begin: Alignment.topLeft,
     end: Alignment.bottomRight,
   );
 
-  // ── Dark Theme ──
+  // ── Night Theme (Midnight Blue Identity) ──
   static ThemeData get darkTheme {
     final baseTextTheme = ThemeData.dark().textTheme;
-    final devanagariFont = GoogleFonts.notoSansDevanagariTextTheme(baseTextTheme);
+    final sansFont = GoogleFonts.plusJakartaSansTextTheme(baseTextTheme);
 
     return ThemeData(
       brightness: Brightness.dark,
       splashFactory: InkRipple.splashFactory,
-      scaffoldBackgroundColor: darkBackgroundColor,
-      primaryColor: pinkAccent,
+      scaffoldBackgroundColor: nightBgMain,
+      primaryColor: nightPrimaryAccent,
       colorScheme: const ColorScheme.dark(
-        primary: pinkAccent,
-        secondary: orangeAccent,
-        surface: darkCardColor,
-        error: redStopColor,
+        primary: nightPrimaryAccent,
+        secondary: nightElectricBlue,
+        surface: nightSurfacePrimary,
+        error: statusError,
+        onPrimary: Colors.white,
+        onSurface: nightTextPrimary,
       ),
       cardTheme: CardThemeData(
-        color: darkCardColor,
+        color: nightSurfacePrimary,
         elevation: 4,
+        margin: const EdgeInsets.symmetric(vertical: 6, horizontal: 0),
         shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(14),
-          side: const BorderSide(color: darkCardBorderColor, width: 1),
+          borderRadius: BorderRadius.circular(16),
+          side: const BorderSide(color: nightBorder, width: 1),
+        ),
+      ),
+      dialogTheme: DialogThemeData(
+        backgroundColor: nightSurfaceNavy,
+        elevation: 12,
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(16),
+          side: const BorderSide(color: nightBorder, width: 1),
         ),
       ),
       appBarTheme: AppBarTheme(
-        backgroundColor: darkBackgroundColor,
+        backgroundColor: nightBgMain,
         elevation: 0,
         centerTitle: false,
-        titleTextStyle: GoogleFonts.outfit(
-          color: textPrimaryDark,
-          fontSize: 20,
+        scrolledUnderElevation: 0,
+        titleTextStyle: GoogleFonts.cormorantGaramond(
+          color: nightTextPrimary,
+          fontSize: 22,
           fontWeight: FontWeight.bold,
         ),
-        iconTheme: const IconThemeData(color: pinkAccent),
+        iconTheme: const IconThemeData(color: nightElectricBlue),
+      ),
+      bottomNavigationBarTheme: const BottomNavigationBarThemeData(
+        backgroundColor: nightSurfaceNavy,
+        selectedItemColor: nightElectricBlue,
+        unselectedItemColor: nightTextSecondary,
+        elevation: 12,
+        type: BottomNavigationBarType.fixed,
       ),
       chipTheme: ChipThemeData(
-        backgroundColor: darkCardColor,
-        selectedColor: pinkAccent.withValues(alpha: 0.25),
-        secondarySelectedColor: pinkAccent,
-        labelStyle: const TextStyle(color: textPrimaryDark, fontSize: 12),
-        secondaryLabelStyle: const TextStyle(color: pinkAccent, fontSize: 12),
-        padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+        backgroundColor: nightSurfaceNavy,
+        selectedColor: nightSurfaceRoyal,
+        secondarySelectedColor: nightPrimaryAccent,
+        labelStyle: GoogleFonts.plusJakartaSans(color: nightTextPrimary, fontSize: 12, fontWeight: FontWeight.bold),
+        secondaryLabelStyle: GoogleFonts.plusJakartaSans(color: Colors.white, fontSize: 12, fontWeight: FontWeight.bold),
+        padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
         shape: RoundedRectangleBorder(
           borderRadius: BorderRadius.circular(20),
-          side: const BorderSide(color: darkCardBorderColor),
+          side: const BorderSide(color: nightBorder, width: 1),
         ),
       ),
       sliderTheme: const SliderThemeData(
-        activeTrackColor: pinkAccent,
-        inactiveTrackColor: darkCardBorderColor,
-        thumbColor: orangeAccent,
-        valueIndicatorColor: deepPink,
+        activeTrackColor: nightElectricBlue,
+        inactiveTrackColor: nightBorder,
+        thumbColor: nightElectricBlue,
+        overlayColor: Color(0x29388BFF),
+        valueIndicatorColor: nightElectricBlue,
         valueIndicatorTextStyle: TextStyle(color: Colors.white, fontWeight: FontWeight.bold),
+        trackHeight: 4,
       ),
       floatingActionButtonTheme: const FloatingActionButtonThemeData(
-        backgroundColor: pinkAccent,
+        backgroundColor: nightPrimaryAccent,
         foregroundColor: Colors.white,
+        elevation: 8,
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.all(Radius.circular(16)),
+        ),
       ),
-      textTheme: devanagariFont.copyWith(
-        displayLarge: GoogleFonts.outfit(color: textPrimaryDark, fontWeight: FontWeight.w800),
-        displayMedium: GoogleFonts.outfit(color: textPrimaryDark, fontWeight: FontWeight.bold),
-        titleLarge: GoogleFonts.notoSansDevanagari(color: textPrimaryDark, fontWeight: FontWeight.bold),
-        titleMedium: GoogleFonts.notoSansDevanagari(color: textPrimaryDark, fontWeight: FontWeight.w600),
-        bodyLarge: GoogleFonts.notoSansDevanagari(color: textPrimaryDark),
-        bodyMedium: GoogleFonts.notoSansDevanagari(color: textSecondaryDark),
+      elevatedButtonTheme: ElevatedButtonThemeData(
+        style: ElevatedButton.styleFrom(
+          backgroundColor: nightPrimaryAccent,
+          foregroundColor: Colors.white,
+          elevation: 4,
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(16),
+          ),
+          textStyle: GoogleFonts.plusJakartaSans(
+            fontSize: 14,
+            fontWeight: FontWeight.bold,
+          ),
+        ),
+      ),
+      outlinedButtonTheme: OutlinedButtonThemeData(
+        style: OutlinedButton.styleFrom(
+          foregroundColor: nightElectricBlue,
+          side: const BorderSide(color: nightElectricBlue, width: 1.5),
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(16),
+          ),
+          textStyle: GoogleFonts.plusJakartaSans(
+            fontSize: 14,
+            fontWeight: FontWeight.bold,
+          ),
+        ),
+      ),
+      dividerTheme: const DividerThemeData(
+        color: nightBorder,
+        thickness: 1,
+        space: 1,
+      ),
+      textTheme: sansFont.copyWith(
+        displayLarge: GoogleFonts.cormorantGaramond(color: nightTextPrimary, fontWeight: FontWeight.bold),
+        displayMedium: GoogleFonts.cormorantGaramond(color: nightTextPrimary, fontWeight: FontWeight.bold),
+        titleLarge: GoogleFonts.cormorantGaramond(color: nightTextPrimary, fontWeight: FontWeight.bold),
+        titleMedium: GoogleFonts.plusJakartaSans(color: nightTextPrimary, fontWeight: FontWeight.w600),
+        bodyLarge: GoogleFonts.plusJakartaSans(color: nightTextPrimary),
+        bodyMedium: GoogleFonts.plusJakartaSans(color: nightTextSecondary),
       ),
     );
   }
 
-  // ── Light Theme ──
+  // ── Day Theme (Ivory & Sapphire) ──
   static ThemeData get lightTheme {
     final baseTextTheme = ThemeData.light().textTheme;
-    final devanagariFont = GoogleFonts.notoSansDevanagariTextTheme(baseTextTheme);
+    final sansFont = GoogleFonts.plusJakartaSansTextTheme(baseTextTheme);
 
     return ThemeData(
       brightness: Brightness.light,
       splashFactory: InkRipple.splashFactory,
-      scaffoldBackgroundColor: lightBackgroundColor,
-      primaryColor: deepPink,
+      scaffoldBackgroundColor: dayBgMain,
+      primaryColor: dayPrimaryAccent,
       colorScheme: const ColorScheme.light(
-        primary: deepPink,
-        secondary: orangeAccent,
-        surface: lightCardColor,
-        error: redStopColor,
+        primary: dayPrimaryAccent,
+        secondary: dayElectricBlue,
+        surface: daySurfacePrimary,
+        error: statusError,
+        onPrimary: Colors.white,
+        onSurface: dayTextPrimary,
       ),
       cardTheme: CardThemeData(
-        color: lightCardColor,
+        color: daySurfacePrimary,
         elevation: 2,
+        margin: const EdgeInsets.symmetric(vertical: 6, horizontal: 0),
         shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(14),
-          side: const BorderSide(color: lightCardBorderColor, width: 1),
+          borderRadius: BorderRadius.circular(16),
+          side: const BorderSide(color: dayBorder, width: 1),
+        ),
+      ),
+      dialogTheme: DialogThemeData(
+        backgroundColor: daySurfaceSecondary,
+        elevation: 6,
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(16),
+          side: const BorderSide(color: dayBorder, width: 1),
         ),
       ),
       appBarTheme: AppBarTheme(
-        backgroundColor: lightBackgroundColor,
+        backgroundColor: dayBgMain,
         elevation: 0,
         centerTitle: false,
-        titleTextStyle: GoogleFonts.outfit(
-          color: textPrimaryLight,
-          fontSize: 20,
+        scrolledUnderElevation: 0,
+        titleTextStyle: GoogleFonts.cormorantGaramond(
+          color: dayTextPrimary,
+          fontSize: 22,
           fontWeight: FontWeight.bold,
         ),
-        iconTheme: const IconThemeData(color: deepPink),
+        iconTheme: const IconThemeData(color: dayPrimaryAccent),
+      ),
+      bottomNavigationBarTheme: const BottomNavigationBarThemeData(
+        backgroundColor: daySurfacePrimary,
+        selectedItemColor: dayElectricBlue,
+        unselectedItemColor: dayTextSecondary,
+        elevation: 8,
+        type: BottomNavigationBarType.fixed,
       ),
       chipTheme: ChipThemeData(
-        backgroundColor: lightCardColor,
-        selectedColor: deepPink.withValues(alpha: 0.15),
-        secondarySelectedColor: deepPink,
-        labelStyle: const TextStyle(color: textPrimaryLight, fontSize: 12),
-        secondaryLabelStyle: const TextStyle(color: deepPink, fontSize: 12),
-        padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+        backgroundColor: daySurfaceSecondary,
+        selectedColor: dayPrimaryAccent,
+        secondarySelectedColor: daySecondaryAccent,
+        labelStyle: GoogleFonts.plusJakartaSans(color: dayTextPrimary, fontSize: 12, fontWeight: FontWeight.bold),
+        secondaryLabelStyle: GoogleFonts.plusJakartaSans(color: Colors.white, fontSize: 12, fontWeight: FontWeight.bold),
+        padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
         shape: RoundedRectangleBorder(
           borderRadius: BorderRadius.circular(20),
-          side: const BorderSide(color: lightCardBorderColor),
+          side: const BorderSide(color: dayBorder, width: 1),
         ),
       ),
       sliderTheme: const SliderThemeData(
-        activeTrackColor: deepPink,
-        inactiveTrackColor: lightCardBorderColor,
-        thumbColor: orangeAccent,
-        valueIndicatorColor: deepPink,
+        activeTrackColor: dayElectricBlue,
+        inactiveTrackColor: dayBorder,
+        thumbColor: dayElectricBlue,
+        overlayColor: Color(0x29388BFF),
+        valueIndicatorColor: dayElectricBlue,
         valueIndicatorTextStyle: TextStyle(color: Colors.white, fontWeight: FontWeight.bold),
+        trackHeight: 4,
       ),
       floatingActionButtonTheme: const FloatingActionButtonThemeData(
-        backgroundColor: deepPink,
+        backgroundColor: dayPrimaryAccent,
         foregroundColor: Colors.white,
+        elevation: 6,
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.all(Radius.circular(16)),
+        ),
       ),
-      textTheme: devanagariFont.copyWith(
-        displayLarge: GoogleFonts.outfit(color: textPrimaryLight, fontWeight: FontWeight.w800),
-        displayMedium: GoogleFonts.outfit(color: textPrimaryLight, fontWeight: FontWeight.bold),
-        titleLarge: GoogleFonts.notoSansDevanagari(color: textPrimaryLight, fontWeight: FontWeight.bold),
-        titleMedium: GoogleFonts.notoSansDevanagari(color: textPrimaryLight, fontWeight: FontWeight.w600),
-        bodyLarge: GoogleFonts.notoSansDevanagari(color: textPrimaryLight),
-        bodyMedium: GoogleFonts.notoSansDevanagari(color: textSecondaryLight),
+      elevatedButtonTheme: ElevatedButtonThemeData(
+        style: ElevatedButton.styleFrom(
+          backgroundColor: dayPrimaryAccent,
+          foregroundColor: Colors.white,
+          elevation: 2,
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(16),
+          ),
+          textStyle: GoogleFonts.plusJakartaSans(
+            fontSize: 14,
+            fontWeight: FontWeight.bold,
+          ),
+        ),
+      ),
+      outlinedButtonTheme: OutlinedButtonThemeData(
+        style: OutlinedButton.styleFrom(
+          foregroundColor: dayPrimaryAccent,
+          side: const BorderSide(color: dayPrimaryAccent, width: 1.5),
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(16),
+          ),
+          textStyle: GoogleFonts.plusJakartaSans(
+            fontSize: 14,
+            fontWeight: FontWeight.bold,
+          ),
+        ),
+      ),
+      dividerTheme: const DividerThemeData(
+        color: dayBorder,
+        thickness: 1,
+        space: 1,
+      ),
+      textTheme: sansFont.copyWith(
+        displayLarge: GoogleFonts.cormorantGaramond(color: dayTextPrimary, fontWeight: FontWeight.bold),
+        displayMedium: GoogleFonts.cormorantGaramond(color: dayTextPrimary, fontWeight: FontWeight.bold),
+        titleLarge: GoogleFonts.cormorantGaramond(color: dayTextPrimary, fontWeight: FontWeight.bold),
+        titleMedium: GoogleFonts.plusJakartaSans(color: dayTextPrimary, fontWeight: FontWeight.w600),
+        bodyLarge: GoogleFonts.plusJakartaSans(color: dayTextPrimary),
+        bodyMedium: GoogleFonts.plusJakartaSans(color: dayTextSecondary),
       ),
     );
   }
 
-  // ── Helpers ──
+  // ── Context Helpers ──
   static Color cardColor(BuildContext context) {
-    return Theme.of(context).brightness == Brightness.dark ? darkCardColor : lightCardColor;
+    return Theme.of(context).brightness == Brightness.dark ? nightSurfacePrimary : daySurfacePrimary;
   }
 
   static Color cardBorderColor(BuildContext context) {
-    return Theme.of(context).brightness == Brightness.dark ? darkCardBorderColor : lightCardBorderColor;
+    return Theme.of(context).brightness == Brightness.dark ? nightBorder : dayBorder;
   }
 
   static Color accentColor(BuildContext context) {
-    return Theme.of(context).brightness == Brightness.dark ? pinkAccent : deepPink;
+    return Theme.of(context).brightness == Brightness.dark ? nightPrimaryAccent : dayPrimaryAccent;
   }
 
   static Color secondaryAccent(BuildContext context) {
-    return Theme.of(context).brightness == Brightness.dark ? orangeAccent : deepOrange;
+    return Theme.of(context).brightness == Brightness.dark ? nightElectricBlue : dayElectricBlue;
+  }
+
+  static Color playerBg(BuildContext context) {
+    return Theme.of(context).brightness == Brightness.dark ? nightPlayerBg : dayPlayerBg;
+  }
+
+  static Color playerAccent(BuildContext context) {
+    return Theme.of(context).brightness == Brightness.dark ? nightPlayerAccent : dayPlayerAccent;
+  }
+
+  static Color playerTextColor(BuildContext context) {
+    return Theme.of(context).brightness == Brightness.dark ? nightTextPrimary : dayTextPrimary;
   }
 }

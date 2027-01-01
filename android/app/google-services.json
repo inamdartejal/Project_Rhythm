@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "851466452273",
+    "project_id": "projectrhythm-aba69",
+    "storage_bucket": "projectrhythm-aba69.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:851466452273:android:f19308b537a835ed030410",
+        "android_client_info": {
+          "package_name": "com.rhythmsheet.rhythm_sheet"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyA94jB-Ork2N2-bcGcHcPtTaVkLtyrEpkc"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}
