@@ -6,7 +6,9 @@ import '../../../core/theme/app_theme.dart';
 import '../providers/auth_provider.dart';
 
 class AuthScreen extends ConsumerStatefulWidget {
-  const AuthScreen({super.key});
+  final bool initialSignUpMode;
+
+  const AuthScreen({super.key, this.initialSignUpMode = false});
 
   @override
   ConsumerState<AuthScreen> createState() => _AuthScreenState();
@@ -18,7 +20,7 @@ class _AuthScreenState extends ConsumerState<AuthScreen>
   final _emailController = TextEditingController();
   final _passwordController = TextEditingController();
   final _confirmPasswordController = TextEditingController();
-  bool _isSignUpMode = false;
+  late bool _isSignUpMode;
   bool _isLoading = false;
   bool _obscurePassword = true;
   bool _obscureConfirmPassword = true;
@@ -30,6 +32,12 @@ class _AuthScreenState extends ConsumerState<AuthScreen>
   @override
   void initState() {
     super.initState();
+<<<<<<< Updated upstream
+=======
+    _isSignUpMode = widget.initialSignUpMode;
+    _passwordController.addListener(_onFieldChanged);
+    _emailController.addListener(_onFieldChanged);
+>>>>>>> Stashed changes
     _animController = AnimationController(
       vsync: this,
       duration: const Duration(milliseconds: 400),
@@ -41,6 +49,24 @@ class _AuthScreenState extends ConsumerState<AuthScreen>
     _animController.forward();
   }
 
+<<<<<<< Updated upstream
+=======
+  @override
+  void didUpdateWidget(covariant AuthScreen oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (oldWidget.initialSignUpMode != widget.initialSignUpMode) {
+      setState(() {
+        _isSignUpMode = widget.initialSignUpMode;
+        _errorMessage = null;
+      });
+    }
+  }
+
+  void _onFieldChanged() {
+    setState(() {});
+  }
+
+>>>>>>> Stashed changes
   @override
   void dispose() {
     _nameController.dispose();
@@ -99,6 +125,7 @@ class _AuthScreenState extends ConsumerState<AuthScreen>
         await ref.read(authProvider.notifier).signInWithEmail(email, password);
       }
       if (mounted) {
+        setState(() => _isLoading = false);
         context.go('/dashboard');
       }
     } catch (e) {
@@ -159,6 +186,38 @@ class _AuthScreenState extends ConsumerState<AuthScreen>
                 child: Column(
                   mainAxisSize: MainAxisSize.min,
                   children: [
+                    Align(
+                      alignment: Alignment.centerLeft,
+                      child: TextButton.icon(
+                        onPressed: _isLoading ? null : () => context.go('/'),
+                        icon: Icon(
+                          Icons.arrow_back_rounded,
+                          size: 16,
+                          color: isDark
+                              ? AppTheme.textSecondaryDark
+                              : AppTheme.textSecondaryLight,
+                        ),
+                        label: Text(
+                          'Back to Home',
+                          style: GoogleFonts.outfit(
+                            fontSize: 12,
+                            fontWeight: FontWeight.w600,
+                            color: isDark
+                                ? AppTheme.textSecondaryDark
+                                : AppTheme.textSecondaryLight,
+                          ),
+                        ),
+                        style: TextButton.styleFrom(
+                          padding: const EdgeInsets.symmetric(
+                            horizontal: 8,
+                            vertical: 4,
+                          ),
+                          minimumSize: Size.zero,
+                          tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                        ),
+                      ),
+                    ),
+                    const SizedBox(height: 8),
                     // App Logo
                     Container(
                       padding: const EdgeInsets.all(18),
@@ -350,8 +409,9 @@ class _AuthScreenState extends ConsumerState<AuthScreen>
                     const SizedBox(height: 20),
 
                     // Toggle Login / Sign Up
-                    Row(
-                      mainAxisAlignment: MainAxisAlignment.center,
+                    Wrap(
+                      alignment: WrapAlignment.center,
+                      crossAxisAlignment: WrapCrossAlignment.center,
                       children: [
                         Text(
                           _isSignUpMode

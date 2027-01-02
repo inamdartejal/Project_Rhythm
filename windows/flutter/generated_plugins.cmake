@@ -3,6 +3,13 @@
 #
 
 list(APPEND FLUTTER_PLUGIN_LIST
+<<<<<<< Updated upstream
+=======
+  firebase_core
+  cloud_firestore
+  firebase_auth
+  firebase_storage
+>>>>>>> Stashed changes
   printing
   url_launcher_windows
 )

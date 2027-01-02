@@ -9,27 +9,36 @@ import '../../features/editor/screens/notation_editor_screen.dart';
 import '../../features/auth/screens/auth_screen.dart';
 import '../../features/dashboard/screens/dashboard_screen.dart';
 import '../../features/dashboard/screens/notation_history_screen.dart';
+import '../../features/landing/screens/landing_screen.dart';
 
 final appRouter = GoRouter(
-  initialLocation: '/auth',
+  initialLocation: '/',
   redirect: (context, state) async {
     final prefs = await SharedPreferences.getInstance();
     final isLoggedIn = prefs.getString('user_email') != null &&
         prefs.getString('user_email')!.isNotEmpty;
-    final isAuthRoute = state.matchedLocation == '/auth';
+    final location = state.matchedLocation;
+    final isPublicRoute = location == '/' || location == '/auth';
 
-    if (!isLoggedIn && !isAuthRoute) {
-      return '/auth';
+    if (!isLoggedIn && !isPublicRoute) {
+      return '/';
     }
-    if (isLoggedIn && isAuthRoute) {
+    if (isLoggedIn && isPublicRoute) {
       return '/dashboard';
     }
     return null;
   },
   routes: [
     GoRoute(
+      path: '/',
+      builder: (context, state) => const LandingScreen(),
+    ),
+    GoRoute(
       path: '/auth',
-      builder: (context, state) => const AuthScreen(),
+      builder: (context, state) {
+        final mode = state.uri.queryParameters['mode'];
+        return AuthScreen(initialSignUpMode: mode == 'register');
+      },
     ),
     GoRoute(
       path: '/dashboard',
